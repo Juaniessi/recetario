@@ -75,7 +75,10 @@ autorización de GitHub guardada en la PC. Se sube siempre con
    el cambio.
 4. Hace el commit y el push: **se abre la ventana de GitHub**, Juan elige *Sign
    in with your browser* y autoriza en el navegador.
-5. Borra la autorización de la PC, salga bien o mal.
+5. Borra la autorización de la PC, salga bien o mal. Además, desde el
+   14/12/2026 el script le pone a este repo `credential.credentialStore = none`:
+   el push no usa una autorización que haya dejado guardada otro repo de la PC
+   (pasó dos veces, y la subida salió sin preguntarle a Juan).
 6. Espera a que GitHub publique (uno o dos minutos) y dice «Listo».
 
 Cómo lo usa Claude:

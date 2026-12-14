@@ -4,7 +4,9 @@
 // 1. Muestra qué archivos cambiaron.
 // 2. Corre las pruebas y compila: si una receta tiene un error, frena acá.
 // 3. Pide confirmación, hace el commit y el push.
-// 4. Borra la autorización de GitHub de esta PC, así ningún otro programa
+// 4. Este repo no usa ni guarda autorizaciones (credentialStore = none): cada
+//    subida pide autorizar. Y al terminar borra cualquier autorización de GitHub
+//    que haya dejado otro repo, así ningún otro programa
 //    (ni Claude) puede subir sin que Juan vuelva a autorizar en el navegador.
 // 5. Espera a que GitHub termine de publicar.
 //
@@ -71,6 +73,12 @@ async function esperarPublicacion(sha) {
   console.log('');
   return `GitHub sigue publicando. Mirá cómo va en https://github.com/${REPO}/actions`;
 }
+
+// Que el Git Credential Manager de este repo no use ni guarde autorizaciones: así
+// cada subida pide autorizar en GitHub, aunque otro repo de la PC haya dejado una
+// guardada (pasó el 25/11 y el 14/12). Es lo mismo que tiene la buba-app desde el
+// 25/11. Se pone cada vez porque .git/config no viaja con el repo a otra PC.
+git('config', '--local', 'credential.credentialStore', 'none');
 
 // En una PC nueva git no sabe a nombre de quién guardar el cambio, y el commit falla.
 if (!git('config', 'user.email').salida.trim()) {
@@ -150,8 +158,11 @@ console.log('\nSe va a abrir la ventana de GitHub: elegí «Sign in with your br
 console.log('(No escribas usuario ni contraseña acá: GitHub no los acepta.)\n');
 const push = correr('git', ['push', '--quiet', 'origin', 'main'], { ver: true });
 
-// Pase lo que pase con el push, la autorización no queda guardada.
-correr('git', ['credential', 'reject'], { entrada: 'protocol=https\nhost=github.com\n\n' });
+// Este repo ya no guarda nada (credentialStore = none), pero por si otro repo de
+// la PC dejó una autorización de GitHub guardada en Windows, se borra igual.
+correr('git', ['-c', 'credential.credentialStore=wincredman', 'credential', 'reject'], {
+  entrada: 'protocol=https\nhost=github.com\n\n',
+});
 
 if (!push.ok) {
   salir('No se pudo subir (¿se cerró la ventana de GitHub?). El cambio quedó guardado en esta PC: volvé a abrir el script y lo sube.');
