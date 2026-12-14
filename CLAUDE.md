@@ -34,6 +34,10 @@ Qué leer, según lo que haya que hacer:
 ## El flujo
 
 1. **Juan pasa la receta**: texto, otro chat, una foto o un video.
+   - **Mutear el video apenas se abre** (YouTube o Instagram): en la misma
+     llamada, poner `muted` y `pause()` a todos los `<video>`, y repetirlo cada
+     medio segundo, porque el sitio lo vuelve a reproducir. Juan lo pidió dos
+     veces.
    - YouTube: abrir el panel «Transcripción» del video en el navegador.
    - Reel de Instagram: se ve sin iniciar sesión. El texto del posteo (tocar
      «más» y leer `main.innerText`) suele traer solo los ingredientes.
