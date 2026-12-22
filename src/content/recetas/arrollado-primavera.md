@@ -1,6 +1,7 @@
 ---
 titulo: Arrollado primavera (de repollo y carne)
-estado: en-prueba
+estado: final
+de_la_casa: true
 categorias:
   - comidas-principales/verduras
 sabor: salado
