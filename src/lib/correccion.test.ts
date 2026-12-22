@@ -90,6 +90,8 @@ test('las cantidades se leen como las escribe Juan', () => {
   const casos: [string, ReturnType<typeof leerCantidad>][] = [['4', 4], ['4,5', 4.5], ['4.5', 4.5], ['1.000', 1000], ['1.250,5', 1250.5], ['2 a 3', [2, 3]], ['2-3', [2, 3]], ['', null], ['0', null], ['-3', null], ['3 a 2', null], ['4 g', null], ['1 a 2 a 3', null]];
   for (const [t, v] of casos) assert.deepEqual(leerCantidad(t), v, t);
   assert.equal(escribirCantidad([2.5, 3]), '2,5 a 3');
+  assert.equal(escribirCantidad(1000), '1.000');
+  for (const n of [1000, 1250.5, 2.4, 0.125, 1.375]) assert.equal(leerCantidad(escribirCantidad(n)), n);
 });
 
 test('el pedido va en el link y vuelve igual', () => {

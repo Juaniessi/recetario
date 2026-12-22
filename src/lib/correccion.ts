@@ -1,7 +1,7 @@
 // «Corregir esta receta»: cantidades y textos. Viaja igual que una prueba anotada (ver
 // pedido.ts). Cada cambio dice dónde va y lleva la huella de lo que había: si la receta
 // cambió en el medio, no se pisa nada.
-import { cantidad, type Cantidad } from './escala.ts';
+import { cantidad, leerNumero, type Cantidad } from './escala.ts';
 import { linkDeIssue } from './github.ts';
 import { bloques, escribirRenglon, fijos, leerRenglon } from './renglon.ts';
 
@@ -33,9 +33,8 @@ export function huella(valor: string | Cantidad): string {
 // "1.250" -> 1250 · "2,5" -> 2.5 · "2 a 3" -> [2, 3] · null si no se entiende
 export function leerCantidad(texto: string): Cantidad | null {
   const uno = (t: string) => {
-    const limpio = /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t) ? t.replaceAll('.', '') : t;
-    const n = /^\d+([.,]\d+)?$/.test(limpio) ? Number(limpio.replace(',', '.')) : 0;
-    return n > 0 && n <= 100000 ? n : null;
+    const n = /^[\d.,]+$/.test(t) ? leerNumero(t) : null;
+    return n && n <= 100000 ? n : null;
   };
   const partes = texto.trim().split(/\s*(?:\ba\b|-|–)\s*/);
   const [desde, hasta] = partes.map(uno);
@@ -45,7 +44,7 @@ export function leerCantidad(texto: string): Cantidad | null {
 }
 
 // Cómo se muestra en el cuadrito: el número exacto, sin redondear.
-export const escribirCantidad = (c: Cantidad): string => (Array.isArray(c) ? c : [c]).map((n) => String(n).replace('.', ',')).join(' a ');
+export const escribirCantidad = (c: Cantidad): string => (Array.isArray(c) ? c : [c]).map((n) => n.toLocaleString('es-AR', { maximumFractionDigits: 10 })).join(' a ');
 
 export const esCorreccion = (x: unknown): boolean => typeof x === 'object' && x !== null && (x as Record<string, unknown>).tipo === 'correccion';
 

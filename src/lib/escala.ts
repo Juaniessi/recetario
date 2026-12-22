@@ -64,12 +64,20 @@ export function unidades(gramos: number, gramosPorUnidad: number): string {
   return numero(Math.round((gramos / gramosPorUnidad) * 2) / 2);
 }
 
+// Un número como lo escribe Juan: el punto separa miles y la coma, decimales. Un punto
+// que no puede ser de miles («4.5») se toma como coma: hay teclados que traen solo ese.
+// NaN si no es un número.
+function aNumero(texto: string): number {
+  const deMiles = /^[-+]?[1-9]\d{0,2}(\.\d{3})+(,\d*)?$/.test(texto);
+  return Number((deMiles ? texto.replaceAll('.', '') : texto).replace(',', '.'));
+}
+
 // Lo que se escribe en el cuadrito de %: "10", "-5", "+2,5", "10 %". Vacío o un
 // signo solo es 0 (se está escribiendo); null si no es un porcentaje que sirva.
 export function leerPorcentaje(texto: string): number | null {
-  const t = texto.replace(/[\s%]/g, '').replace('−', '-').replace(',', '.');
+  const t = texto.replace(/[\s%]/g, '').replace('−', '-');
   if (t === '' || t === '-' || t === '+') return 0;
-  const valor = Number(t);
+  const valor = aNumero(t);
   return Number.isFinite(valor) && valor > -100 && valor <= 500 ? valor : null;
 }
 
@@ -102,8 +110,8 @@ export function masaTotal(ingredientes: GrupoDeMasa[]) {
   return { total, fuera };
 }
 
-// Acepta "2,25" y "2.25". Devuelve null si no es un número positivo.
+// "2,25" -> 2.25 · "1.000" -> 1000. Devuelve null si no es un número positivo.
 export function leerNumero(texto: string): number | null {
-  const valor = Number(texto.trim().replace(',', '.'));
+  const valor = aNumero(texto.trim());
   return Number.isFinite(valor) && valor > 0 ? valor : null;
 }

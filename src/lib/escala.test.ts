@@ -82,9 +82,18 @@ test('el % de un ingrediente', () => {
   assert.equal(porcentaje(-2.5), '−2,5 %');
 });
 
-test('lee números con coma o punto', () => {
+test('el punto separa miles y la coma, decimales', () => {
+  assert.equal(leerNumero('1.000'), 1000);
+  assert.equal(leerNumero('1.250,5'), 1250.5);
+  assert.equal(leerNumero('12.500'), 12500);
+  assert.equal(leerNumero('1.000.000'), 1000000);
+  assert.equal(leerNumero('1000'), 1000);
   assert.equal(leerNumero('2,25'), 2.25);
+  // Un punto que no puede ser de miles es una coma.
   assert.equal(leerNumero(' 2.25 '), 2.25);
+  assert.equal(leerNumero('0.125'), 0.125);
+  assert.equal(leerPorcentaje('1.000'), null);
+  assert.equal(leerPorcentaje('2.5'), 2.5);
   assert.equal(leerNumero('0'), null);
   assert.equal(leerNumero('abc'), null);
 });

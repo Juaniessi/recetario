@@ -214,6 +214,8 @@ dos versiones.
   tipos en comentarios.
 - En el navegador, los elementos se buscan con `src/lib/dom.ts`, no con
   `document.getElementById`.
+- **Los números que escribe Juan se leen con `leerNumero`**: el punto separa miles y la coma,
+  decimales (22/12/2026). Los que guarda la página, con `Number`.
 - TypeScript va en la versión 6: `@astrojs/check` todavía no acepta la 7.
 
 ## Trampas

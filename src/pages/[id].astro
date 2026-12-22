@@ -295,10 +295,11 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
   const ajustes = new Map<string, number>();
   // Cuánto cambia el ingrediente de este elemento: 1 si no tiene %.
   const ajuste = (el: HTMLElement) => 1 + (ajustes.get(dato(el, 'ing')) ?? 0) / 100;
-  // El peso de tus huevos se recuerda entre recetas, en este navegador.
+  // El peso de tus huevos se recuerda entre recetas, en este navegador. Lo que guarda la
+  // página (acá y en la dirección) lleva punto decimal: se lee con Number, no con leerNumero.
   let pesoHuevo: number | null = null;
   try {
-    pesoHuevo = leerNumero(localStorage.getItem('peso-huevo') ?? '');
+    pesoHuevo = Number(localStorage.getItem('peso-huevo')) || null;
   } catch {}
 
   function contarUnidades() {
@@ -497,7 +498,8 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
     const c = cuadritos.find((x) => x.dataset.pct === ing);
     if (c && v) c.value = v.replace('.', ',');
   }
-  const inicial = leerNumero(direccion.get('x') ?? '');
+  const x = Number(direccion.get('x'));
+  const inicial = x > 0 && Number.isFinite(x) ? x : null;
   if (direccion.has('p')) ajustar();
   if (inicial && cantidades.length) aplicar(inicial, null);
   else {
