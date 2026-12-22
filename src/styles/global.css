@@ -170,6 +170,8 @@ button, input, select { font: inherit; color: inherit; }
 .factor-campo input[aria-invalid] { background: var(--superficie); color: inherit; caret-color: auto; border-color: #d3302f; box-shadow: 0 0 0 3px rgb(211 48 47 / 0.15); }
 .escalar { background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; padding: 4px 16px 16px; margin-top: 12px; }
 .escalar h2 { margin: 12px 0 10px; font-size: 1.05rem; }
+/* Abierta pero en blanco: el borde dice cuál es, sin parecer elegida. */
+.escalar .chip[aria-expanded='true']:not([aria-pressed='true']) { border-color: var(--acento); color: var(--acento); }
 .modo { padding-top: 12px; }
 .modo .fila { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .modo input, .modo select { min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--borde); background: var(--superficie); }

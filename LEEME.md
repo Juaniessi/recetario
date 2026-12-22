@@ -196,6 +196,9 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
   «3», «3x», «0,75x» o «3/4». Reemplazó a la pestaña «Un número», que estaba escondida.
   Para que se note que ya quedó aplicado, sin Enter ni botón, el cuadrito se prende como los
   botones y las cantidades que cambian destellan.
+- **«Escalar por…» arranca sin nada elegido** (Juan, 22/12/2026): cada forma se prende solo mientras
+  su cuadro está escalando. Abierta y en blanco queda con el borde marcado; si se borra lo escrito,
+  se apaga y la receta vuelve a ×1. Vale también para el cuadrito de arriba. Tocarla de nuevo la cierra.
 
 ## Pendientes
 

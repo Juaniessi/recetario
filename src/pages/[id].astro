@@ -125,14 +125,14 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
 
       {modos.length > 0 && <section class="escalar">
         <h2>Escalar por…</h2>
-        <div class="chips" role="tablist">
-          {modos.map(([id, nombre], i) => (
-            <button class="chip" type="button" role="tab" data-modo={id} aria-selected={i === 0 ? 'true' : 'false'}>{nombre}</button>
+        <div class="chips">
+          {modos.map(([id, nombre]) => (
+            <button class="chip" type="button" data-modo={id} aria-expanded="false" aria-pressed="false">{nombre}</button>
           ))}
         </div>
 
         {r.molde && (
-          <div class="modo" data-panel="molde" data-molde={JSON.stringify(r.molde)}>
+          <div class="modo" data-panel="molde" hidden data-molde={JSON.stringify(r.molde)}>
             <p class="ayuda">La receta es para un molde {moldeTexto}. Mismo espesor: escala por superficie.</p>
             <div class="fila">
               <select id="m-forma" aria-label="Forma del molde">
@@ -348,6 +348,22 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
     salida.removeAttribute('aria-invalid');
   }
 
+  // La forma de escalar que está mandando: se prende solo mientras su cuadro tiene algo que
+  // vale. Abierta y en blanco no está elegida (Juan, 22/12/2026).
+  function prenderModo(modo: string | undefined) {
+    for (const b of todos('[data-modo]')) b.setAttribute('aria-pressed', String(b.dataset.modo === modo));
+  }
+
+  // Lo que sale de un cuadro de «Escalar por…». Si queda en blanco, la receta vuelve a ×1.
+  function porCampo(factor: number | null, campo: HTMLElement) {
+    const modo = campo.closest<HTMLElement>('.modo')?.dataset.panel;
+    if (factor) aplicar(factor, campo);
+    else if (uno(`[data-modo="${modo}"]`)?.getAttribute('aria-pressed') === 'true') {
+      aplicar(1, campo);
+      prenderModo(undefined);
+    }
+  }
+
   // «origen» es el campo o botón que se tocó; null al abrir la página.
   function aplicar(factor: number, origen: HTMLElement | null) {
     actual = factor;
@@ -365,7 +381,8 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
     // Lo que no está en los botones es la opción elegida: el cuadrito se prende como ellos.
     salida?.classList.toggle('activo', !botones.some((b) => Number(b.dataset.x) === factor));
     // Los otros campos se vacían para que no muestren algo que ya no vale.
-    const grupo = origen?.closest('.modo');
+    const grupo = origen?.closest<HTMLElement>('.modo');
+    prenderModo(grupo?.dataset.panel);
     for (const id of CAMPOS) {
       const campo = quizas(id, HTMLInputElement);
       if (campo && campo.closest('.modo') !== grupo) campo.value = '';
@@ -405,7 +422,9 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
       // «Quiero 1 kg de masa» ya no vale si después cambió un ingrediente.
       for (const id of ['d-cant', 'h-cant', 't-cant']) {
         const campo = quizas(id, HTMLInputElement);
-        if (campo) campo.value = '';
+        if (!campo?.value) continue;
+        campo.value = '';
+        prenderModo(undefined);
       }
     });
     const signo = uno('.signo', c.parentElement ?? document);
@@ -422,23 +441,24 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
     ajustar();
   });
 
-  // Pestañas de las formas de escalar.
+  // Abrir una forma de escalar; tocarla de nuevo la cierra, sin cambiar las cantidades.
   todos('[data-modo]').forEach((b) =>
     b.addEventListener('click', () => {
-      todos('[data-modo]').forEach((o) => o.setAttribute('aria-selected', String(o === b)));
-      todos('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.modo));
-      uno(`[data-panel="${b.dataset.modo}"] input`)?.focus();
+      const abrir = b.getAttribute('aria-expanded') !== 'true';
+      todos('[data-modo]').forEach((o) => o.setAttribute('aria-expanded', String(abrir && o === b)));
+      todos('[data-panel]').forEach((p) => (p.hidden = !abrir || p.dataset.panel !== b.dataset.modo));
+      if (abrir) uno(`[data-panel="${b.dataset.modo}"] input`)?.focus();
     }),
   );
 
   todos('[data-x]').forEach((b) => b.addEventListener('click', () => aplicar(Number(b.dataset.x), b)));
 
-  // «3», «3x» o «0,75x», escrito en el lugar. Al salir queda prolijo; si no se entiende,
-  // se marca en rojo y vuelve al último que valía.
+  // «3», «3x» o «0,75x», escrito en el lugar. Al salir queda prolijo; en
+  // blanco es ×1; si no se entiende, se marca en rojo y vuelve al último que valía.
   salida?.addEventListener('focus', () => salida.select());
   salida?.addEventListener('input', () => {
-    const f = leerFactor(salida.value);
-    salida.toggleAttribute('aria-invalid', !f && !!salida.value.trim());
+    const f = salida.value.trim() ? leerFactor(salida.value) : 1;
+    salida.toggleAttribute('aria-invalid', !f);
     if (f) aplicar(f, salida);
   });
   salida?.addEventListener('blur', escribirFactor);
@@ -447,7 +467,7 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
   const xRinde = quizas('x-rinde', HTMLInputElement);
   xRinde?.addEventListener('input', () => {
     const quiero = leerNumero(xRinde.value);
-    if (quiero) aplicar(quiero / Number(xRinde.dataset.base), xRinde);
+    porCampo(quiero && quiero / Number(xRinde.dataset.base), xRinde);
   });
 
   const panelMolde = uno('[data-panel="molde"]');
@@ -462,8 +482,8 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
       ancho.placeholder = redondo ? 'diámetro' : 'ancho';
       const a = leerNumero(ancho.value);
       const l = leerNumero(largo.value);
-      if (redondo && a) aplicar(factorPorMolde(recetaMolde, { forma: 'redondo', diametro: a }), ancho);
-      if (!redondo && a && l) aplicar(factorPorMolde(recetaMolde, { forma: 'rectangular', ancho: a, largo: l }), ancho);
+      if (redondo) porCampo(a && factorPorMolde(recetaMolde, { forma: 'redondo', diametro: a }), ancho);
+      else porCampo(a && l && factorPorMolde(recetaMolde, { forma: 'rectangular', ancho: a, largo: l }), ancho);
     };
     forma.addEventListener('change', porMolde);
     ancho.addEventListener('input', porMolde);
@@ -485,7 +505,7 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
           localStorage.setItem('peso-huevo', String(peso));
         } catch {}
       }
-      if (n && peso) aplicar(factorPorUnidades(Number(dato(panelHuevos, 'base')) * ajuste(panelHuevos), n, peso), hCant);
+      porCampo(n && peso && factorPorUnidades(Number(dato(panelHuevos, 'base')) * ajuste(panelHuevos), n, peso), hCant);
     };
     hCant.addEventListener('input', porHuevos);
     hPeso.addEventListener('input', porHuevos);
@@ -497,7 +517,7 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
     if (!dCant || !dIng) return;
     elemento('d-unidad', HTMLElement).textContent = dato(dIng.selectedOptions[0], 'unidad');
     const quiero = leerNumero(dCant.value);
-    if (quiero) aplicar(factorDesde(Number(dIng.value) * ajuste(dIng.selectedOptions[0]), quiero), dCant);
+    porCampo(quiero && factorDesde(Number(dIng.value) * ajuste(dIng.selectedOptions[0]), quiero), dCant);
   };
   dCant?.addEventListener('input', desde);
   dIng?.addEventListener('change', desde);
@@ -506,7 +526,7 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
   const tCant = quizas('t-cant', HTMLInputElement);
   tCant?.addEventListener('input', () => {
     const quiero = leerNumero(tCant.value);
-    if (quiero && panelMasa) aplicar(quiero / Number(dato(panelMasa, 'base')), tCant);
+    if (panelMasa) porCampo(quiero && quiero / Number(dato(panelMasa, 'base')), tCant);
   });
 
   const direccion = new URLSearchParams(location.hash.slice(1));
