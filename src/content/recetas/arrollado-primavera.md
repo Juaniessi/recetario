@@ -20,7 +20,7 @@ ingredientes:
     lista:
       - id: repollo
         nombre: Repollo, picado
-        cantidad: 1000
+        cantidad: 1.5
         unidad: g
         nota: estimación
       - id: sal
