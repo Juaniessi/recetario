@@ -246,7 +246,8 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Porcentaje panadero e hidratación */
 .pan { grid-column: pan; justify-self: end; color: #145a7d; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.fila .pan { padding: 0 7px; border-radius: 999px; background: #dcf1fb; font-size: 0.82rem; }
+/* Todos los globitos del mismo ancho, el del más largo («≈ 32,8 %»). */
+.fila .pan { box-sizing: border-box; width: 4.9em; padding: 0; text-align: center; border-radius: 999px; background: #dcf1fb; font-size: 0.82rem; }
 /* En el celular no entran cuatro columnas: el % va debajo del peso, en la misma. */
 @media (max-width: 560px) {
   .ingredientes { column-gap: 10px; }
