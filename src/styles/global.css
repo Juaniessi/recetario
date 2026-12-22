@@ -222,6 +222,7 @@ button, input, select { font: inherit; color: inherit; }
 /* El % de cada ingrediente. El signo flota sobre el cuadrito: nada se corre al escribir. */
 .ingredientes li { display: flex; gap: 10px; align-items: flex-start; }
 .ingredientes label { flex: 1; min-width: 0; }
+.ingredientes .titulo-columna { justify-content: flex-end; padding-top: 7px; padding-bottom: 5px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--suave); }
 .pct { position: relative; flex: none; display: flex; align-items: center; gap: 3px; padding: 7px 0; color: var(--suave); font-size: 0.9rem; }
 .pct input { width: 3.4em; height: 36px; padding: 0 6px; text-align: right; font-size: 16px; color: var(--texto); border: 1px solid var(--borde); border-radius: 9px; background: var(--superficie); }
 .pct input:hover { border-color: var(--acento); }

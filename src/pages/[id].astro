@@ -199,6 +199,7 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
       {g.grupo && <h3>{g.grupo}</h3>}
       {g.aclaracion && <p class="grupo-aclaracion">{g.aclaracion}</p>}
       <ul class="ingredientes">
+        {g.lista.some((i) => i.cantidad !== undefined) && <li class="titulo-columna" aria-hidden="true">Ajuste</li>}
         {g.lista.map((i) => (
           <li>
             <label>
