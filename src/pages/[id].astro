@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import AnotarPrueba from '../components/AnotarPrueba.astro';
 import { leerArbol, nombreDeRama, colorDeRama } from '../lib/categorias.ts';
+import { panadero, pct, textos, type Parte } from '../lib/panadero.ts';
 import { ETIQUETAS, etiquetaIngrediente, htmlIngrediente, htmlCantidad, htmlUnidadNatural, reemplazarCantidades } from '../lib/receta.ts';
 import { numero, masaTotal, pesoEnMasa, cantidad, unidades } from '../lib/escala.ts';
 
@@ -33,6 +34,14 @@ const pesables = todos
 const [huevo] = todos.flatMap((i) => (i.unidad_natural && typeof i.cantidad === 'number' ? [{ cantidad: i.cantidad, natural: i.unidad_natural, orden: todos.indexOf(i) }] : []));
 const huevosBase = huevo && unidades(huevo.cantidad, huevo.natural.gramos);
 const masa = masaTotal(r.ingredientes);
+// Porcentaje panadero: lo que va en la masa, sin opcionales ni grupos aparte.
+const partes: Parte[] = r.ingredientes.flatMap((g) =>
+  g.lista.flatMap((i) => (pesoEnMasa(g, i) ? [{ orden: todos.indexOf(i), peso: pesoEnMasa(g, i), es: i.en_la_masa, rango: Array.isArray(i.cantidad) }] : [])),
+);
+const pan = panadero(partes);
+const textosPan = pan && textos(pan);
+// La hidratación va debajo del último grupo que es masa, antes del relleno o la salsa.
+const grupoMasa = r.ingredientes.findLast((g) => !g.fuera_de_la_masa && g.lista.some((i) => i.en_la_masa));
 const moldeTexto =
   r.molde && (r.molde.forma === 'redondo' ? `redondo de ${numero(r.molde.diametro)} cm` : `${numero(r.molde.ancho)} × ${numero(r.molde.largo)} cm`);
 
@@ -199,13 +208,20 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
       {g.grupo && <h3>{g.grupo}</h3>}
       {g.aclaracion && <p class="grupo-aclaracion">{g.aclaracion}</p>}
       <ul class="ingredientes">
-        {g.lista.some((i) => i.cantidad !== undefined) && <li class="titulo-columna" aria-hidden="true">Ajuste</li>}
+        {g.lista.some((i) => i.cantidad !== undefined) && (
+          <li class="titulo-columna" aria-hidden="true">
+            {pan && g.lista.some((i) => pan.porOrden.has(todos.indexOf(i))) && <span class="leyenda"><span class="pan">%</span> sobre la harina</span>}
+            <span>Ajuste</span>
+          </li>
+        )}
         {g.lista.map((i) => (
           <li>
             <label>
               <input type="checkbox" />
               <span>
-                <Fragment set:html={htmlIngrediente(i, todos.indexOf(i))} /> {i.nombre}
+                <Fragment set:html={htmlIngrediente(i, todos.indexOf(i))} />
+                {pan?.porOrden.has(todos.indexOf(i)) && <span class="pan" data-pan={todos.indexOf(i)}>{Array.isArray(i.cantidad) && '≈ '}{pct(pan.porOrden.get(todos.indexOf(i)) ?? 0)}</span>}
+                {' '}{i.nombre}
                 {i.opcional && <span class="opcional">opcional</span>}
                 {i.unidad_natural && <span class="extra"><Fragment set:html={htmlUnidadNatural(i, todos.indexOf(i))} /></span>}
                 {i.alternativa && (
@@ -225,6 +241,18 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
           </li>
         ))}
       </ul>
+      {pan && textosPan && pan.liquidos > 0 && g === grupoMasa && (
+        <section class="hidratacion" id="hidratacion" data-partes={JSON.stringify(partes)}>
+          <div>
+            <span class="valor" data-hid="hidratacion">{textosPan.hidratacion}</span>
+            <p><b>Hidratación</b><br /><span data-hid="agua">{textosPan.agua}</span></p>
+          </div>
+          <div>
+            <span class="valor" data-hid="liquidos">{textosPan.liquidos}</span>
+            <p><b>Líquidos en total</b><br /><span data-hid="liquido">{textosPan.liquido}</span></p>
+          </div>
+        </section>
+      )}
     </>
   ))}
   <p class="con-cambios" id="con-cambios" hidden>
@@ -241,6 +269,7 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
 
 <script>
   import { cantidad, rinde, factorPorMolde, factorDesde, factorPorUnidades, unidades, leerNumero, leerPorcentaje, porcentaje, numero, type Molde } from '../lib/escala.ts';
+  import { panadero, pct, textos, type Parte } from '../lib/panadero.ts';
   import { dato, elemento, quizas, todos, uno } from '../lib/dom.ts';
 
   const cantidades = todos('.cant[data-base]');
@@ -278,6 +307,22 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
       el.classList.toggle('cambiada', ajuste(el) !== 1);
     }
     contarUnidades();
+    escribirPanadero();
+  }
+
+  // El % sobre la harina y la hidratación. Escalar no los cambia; un ajuste, sí.
+  const cajaHidratacion = quizas('hidratacion', HTMLElement);
+  const partes: Parte[] = cajaHidratacion ? JSON.parse(dato(cajaHidratacion, 'partes')) : [];
+  function escribirPanadero() {
+    const p = panadero(partes.map((x) => ({ ...x, peso: x.peso * (1 + (ajustes.get(String(x.orden)) ?? 0) / 100) })));
+    if (!p || !cajaHidratacion) return;
+    for (const el of todos('[data-pan]')) {
+      const orden = Number(el.dataset.pan);
+      const rango = partes.some((x) => x.orden === orden && x.rango);
+      el.textContent = (rango ? '≈ ' : '') + pct(p.porOrden.get(orden) ?? 0);
+    }
+    const t: Record<string, string> = textos(p);
+    for (const el of todos('[data-hid]', cajaHidratacion)) el.textContent = t[dato(el, 'hid')];
   }
 
   function escribirDireccion() {

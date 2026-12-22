@@ -56,6 +56,22 @@ manda un mail. El error dice qué archivo y qué campo. Los más comunes:
   respecto de la original**, **Registro de pruebas**, **Pendiente**. Las que no
   hagan falta se sacan.
 
+## Panes y masas: el % sobre la harina
+
+En una receta de panes o masas, cada harina y cada cosa que aporta líquido lleva
+`en_la_masa`, debajo del `nombre`: `harina`, `agua`, `leche`, `huevo`, `aceite`,
+`manteca` o `miel`. Con eso el sitio muestra solo, sin escribir ningún número:
+
+- el **% sobre la harina** de cada ingrediente de la masa (toda la harina, también
+  la de la biga o la masa previa);
+- la **hidratación**: solo el agua, también la que traen la leche (87 % de su
+  peso), el huevo (75 %), la manteca (16 %) y la miel (17 %). Son valores
+  habituales, aproximados; están en `src/lib/panadero.ts`;
+- los **líquidos en total**: agua, leche, huevo y aceite, enteros.
+
+El azúcar, la sal, la levadura, la grasa vacuna y el relleno no llevan `en_la_masa`,
+pero igual muestran su %. Los grupos con `fuera_de_la_masa` no cuentan.
+
 ## Las de la casa y las recetas viejas
 
 - `de_la_casa: true`: la receta va primera en la lista, con la etiqueta «De la casa».

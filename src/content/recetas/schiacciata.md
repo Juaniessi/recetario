@@ -26,10 +26,12 @@ ingredientes:
     lista:
       - id: harina-biga
         nombre: Harina 00 de fuerza (Campodónico Napoletana)
+        en_la_masa: harina
         cantidad: 432
         unidad: g
       - id: agua-biga
         nombre: Agua fría
+        en_la_masa: agua
         cantidad: 216
         unidad: g
       - id: levadura
@@ -41,10 +43,12 @@ ingredientes:
     lista:
       - id: harina-final
         nombre: Harina 00 de fuerza (Campodónico Napoletana)
+        en_la_masa: harina
         cantidad: 108
         unidad: g
       - id: agua-final
         nombre: Agua
+        en_la_masa: agua
         cantidad: 216
         unidad: g
       - id: sal
@@ -53,6 +57,7 @@ ingredientes:
         unidad: g
       - id: aceite
         nombre: Aceite de oliva
+        en_la_masa: aceite
         cantidad: 5
         unidad: g
   - grupo: Para estirar y terminar

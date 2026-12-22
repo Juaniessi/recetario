@@ -21,6 +21,7 @@ ingredientes:
   - lista:
       - id: agua
         nombre: Agua tibia (o a temperatura ambiente)
+        en_la_masa: agua
         cantidad: 200
         unidad: ml
       - id: sal
@@ -29,10 +30,12 @@ ingredientes:
         unidad: g
       - id: harina
         nombre: Harina 0000 común (la más floja del súper sirve)
+        en_la_masa: harina
         cantidad: 500
         unidad: g
       - id: aceite
         nombre: Aceite de oliva
+        en_la_masa: aceite
         cantidad: 125
         unidad: g
         nota: Se puede reemplazar por el mismo peso de grasa de vaca o de cerdo, manteca o ghee.

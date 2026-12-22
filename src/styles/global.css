@@ -234,3 +234,14 @@ button, input, select { font: inherit; color: inherit; }
 .signo { display: none; position: absolute; right: 100%; top: 5px; margin-right: 6px; height: 40px; padding: 0 12px; white-space: nowrap; border: 0; border-radius: 10px; background: var(--acento); color: #fff; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgb(35 37 46 / 0.25); user-select: none; z-index: 1; }
 .pct:focus-within .signo { display: block; }
 .con-cambios { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--resaltado); }
+
+/* Porcentaje panadero e hidratación */
+.pan { display: inline-block; margin: 0 2px 0 5px; padding: 0 7px; border-radius: 999px; background: #dcf1fb; color: #145a7d; font-size: 0.82rem; font-weight: 600; white-space: nowrap; letter-spacing: 0; }
+.titulo-columna .leyenda { margin-right: auto; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.hidratacion { margin: 14px 0 0; padding: 4px 16px; border: 1px solid #ade0f4; border-radius: 12px; background: #f1fafe; }
+.hidratacion > div { display: flex; gap: 14px; align-items: center; padding: 10px 0; }
+.hidratacion > div + div { border-top: 1px solid #d5edf8; }
+.hidratacion .valor { flex: none; min-width: 4.2em; font-size: 1.35rem; font-weight: 700; color: #145a7d; white-space: nowrap; }
+.hidratacion p { margin: 0; font-size: 0.95rem; line-height: 1.4; }
+.hidratacion p > span { color: var(--suave); }
+.ingredientes .cant.fija { white-space: normal; }

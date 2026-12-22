@@ -28,6 +28,7 @@ No hay backend ni base de datos: el escalado y los filtros corren en el navegado
 | `src/components/AnotarPrueba.astro` | El formulario «Anotar una prueba», al final de cada receta |
 | `src/lib/pedido.ts` | El pedido que va por GitHub: armarlo, revisarlo y escribirlo en la receta |
 | `scripts/aplicar-pedido.ts`, `.github/workflows/pedidos.yml` | Lo que corre GitHub cuando Juan aprueba un pedido |
+| `src/lib/panadero.ts` | El % sobre la harina y la hidratación de panes y masas |
 | `src/lib/dom.ts` | Buscar elementos en la página sabiendo qué son |
 | `src/lib/receta.ts` | Reemplaza `{id}` en los pasos por la cantidad escalable; un `{id}` inexistente corta la compilación |
 | `src/components/Tarjeta.astro` | La tarjeta de una receta, para la lista y para «Recetas viejas» |
@@ -141,6 +142,9 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
   resto; con «+ / −» baja. Es solo en pantalla: la receta no cambia. Va en la
   dirección (`#p=5:10`), para no perderlo si el celular recarga, y «Anotar una
   prueba» lo copia en «Molde o variante».
+- **% sobre la harina e hidratación** en las ocho recetas de panes y masas (pedido de
+  Juan). Van dos números: la hidratación (solo agua) y los líquidos en total, con el
+  aceite, que es como la recordaba él.
 - **«Anotar una prueba»**: Juan completa el formulario en el celular, se abre GitHub
   con un issue ya escrito y, al crearlo, el workflow «Pedidos» suma la prueba a la
   receta, controla que compile, publica y cierra el issue. Se eligió esto y no un

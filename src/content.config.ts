@@ -4,6 +4,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { idsValidos } from './lib/categorias.ts';
+import { EN_LA_MASA, type EnLaMasa } from './lib/panadero.ts';
 
 const RAMAS = idsValidos();
 
@@ -28,6 +29,9 @@ const ingrediente = z
     texto: z.string().optional(), // para lo que no se pesa: "de 1 limón"
     escala: z.boolean().default(true),
     opcional: z.boolean().default(false),
+    // Panes y masas: qué es en la masa. Con una «harina», la receta muestra el %
+    // panadero de cada ingrediente y la hidratación.
+    en_la_masa: z.enum(Object.keys(EN_LA_MASA) as [EnLaMasa, ...EnLaMasa[]]).optional(),
     nota: z.string().optional(),
     funcion: z.string().optional(),
     alternativa: z

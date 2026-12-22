@@ -27,10 +27,12 @@ ingredientes:
     lista:
       - id: harina-previa
         nombre: Harina de fuerza (Campodónico Napoletana)
+        en_la_masa: harina
         cantidad: 150
         unidad: g
       - id: leche-previa
         nombre: Leche apenas tibia
+        en_la_masa: leche
         cantidad: 75
         unidad: g
       - id: levadura
@@ -42,6 +44,7 @@ ingredientes:
     lista:
       - id: huevo
         nombre: Huevos fríos, pesados sin cáscara
+        en_la_masa: huevo
         cantidad: 150
         unidad: g
         unidad_natural:
@@ -50,6 +53,7 @@ ingredientes:
           gramos: 50
       - id: leche
         nombre: Leche fría
+        en_la_masa: leche
         cantidad: 105
         unidad: g
       - id: azucar
@@ -58,14 +62,17 @@ ingredientes:
         unidad: g
       - id: miel
         nombre: Miel
+        en_la_masa: miel
         cantidad: 15
         unidad: g
       - id: harina
         nombre: Harina de fuerza (Campodónico Napoletana)
+        en_la_masa: harina
         cantidad: 350
         unidad: g
       - id: manteca
         nombre: Manteca fría, en cubos
+        en_la_masa: manteca
         cantidad: 180
         unidad: g
       - id: sal

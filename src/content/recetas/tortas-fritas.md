@@ -20,11 +20,13 @@ ingredientes:
     lista:
       - id: harina
         nombre: Harina 0000
+        en_la_masa: harina
         cantidad: 260
         unidad: g
         nota: en la original, 2 tazas
       - id: leudante
         nombre: Harina leudante
+        en_la_masa: harina
         cantidad: 30
         unidad: g
         nota: en la original, ¼ de taza
@@ -34,6 +36,7 @@ ingredientes:
         unidad: g
       - id: huevo
         nombre: Huevo, sin cáscara
+        en_la_masa: huevo
         cantidad: 50
         unidad: g
         unidad_natural:
@@ -47,6 +50,7 @@ ingredientes:
         nota: estimación; la original dice solo «sal»
       - id: agua
         nombre: Agua tibia
+        en_la_masa: agua
         cantidad: [80, 110]
         unidad: ml
         nota: estimación; la original dice «cantidad necesaria». Agregala de a poco hasta que la masa quede blanda y no se pegue

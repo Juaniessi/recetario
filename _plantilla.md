@@ -2,6 +2,7 @@
 titulo: Nombre de la receta
 estado: en-prueba            # final | en-prueba | pendiente
 # de_la_casa: true           # las que más se hacen: van primeras en la lista
+# (en panes y masas, cada harina y líquido lleva en_la_masa: ver COMO-AGREGAR-RECETA.md)
 # en_desuso: otra-receta     # va a «Recetas viejas» y manda a la que la reemplaza (o true, si no hay)
 categorias:                  # una o varias, de src/data/categorias.yml
   - postres-y-pasteleria/tortas-budines-y-brownies

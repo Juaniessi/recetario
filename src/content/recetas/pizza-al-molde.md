@@ -29,14 +29,17 @@ ingredientes:
     lista:
       - id: harina-000
         nombre: Harina 000 (o de fuerza)
+        en_la_masa: harina
         cantidad: 200
         unidad: g
       - id: harina-0000
         nombre: Harina 0000
+        en_la_masa: harina
         cantidad: 200
         unidad: g
       - id: agua
         nombre: Agua
+        en_la_masa: agua
         cantidad: 240
         unidad: g
       - id: sal
@@ -51,6 +54,7 @@ ingredientes:
         nota: el video no dice si es seca o fresca
       - id: aceite
         nombre: Aceite de oliva
+        en_la_masa: aceite
         cantidad: 20
         unidad: g
   - grupo: Para el molde

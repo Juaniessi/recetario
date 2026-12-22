@@ -168,7 +168,14 @@ if (!conMensaje) {
   if (!sigue) salir('No se subió nada.');
 }
 if (cambios.length) {
-  git('add', '--all');
+  // Si otro programa está mirando el repo justo en ese momento, git no deja tocar el
+  // índice (index.lock): se prueba de nuevo. Pasó el 22/12/2026 y el error no se veía.
+  let agregar = git('add', '--all');
+  for (let i = 0; i < 5 && !agregar.ok && agregar.salida.includes('index.lock'); i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    agregar = git('add', '--all');
+  }
+  if (!agregar.ok) salir(`No se pudo preparar el cambio. No se subió nada.\n${agregar.salida}`);
   const commit = git('commit', '--quiet', '-m', nota || `Recetas: ${cambios.length} archivo(s) actualizado(s)`);
   if (!commit.ok) salir(`No se pudo guardar el cambio:\n${commit.salida}`);
 }

@@ -22,6 +22,7 @@ ingredientes:
     lista:
       - id: agua
         nombre: Agua tibia (35–38 °C)
+        en_la_masa: agua
         cantidad: 432
         unidad: ml
       - id: levadura
@@ -30,14 +31,17 @@ ingredientes:
         unidad: g
       - id: aceite
         nombre: Aceite de oliva
+        en_la_masa: aceite
         cantidad: 15
         unidad: ml
       - id: miel
         nombre: Miel
+        en_la_masa: miel
         cantidad: 20
         unidad: g
       - id: harina
         nombre: Harina panadera
+        en_la_masa: harina
         cantidad: 480
         unidad: g
       - id: sal
