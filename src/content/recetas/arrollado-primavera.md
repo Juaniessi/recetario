@@ -9,7 +9,7 @@ ingrediente_principal: [repollo, carne]
 fuente:
   autor: "yingconying — «arrollado primavera»"
   link: https://www.instagram.com/reel/DewnIshRESM/
-  aclaracion: El video mide la masa en tazas y los condimentos en cucharaditas; están pasados a gramos. No dice cuánto repollo, sal, carne ni manteca lleva, y esas cantidades son una estimación mía para arrancar.
+  aclaracion: Las medidas del video están pasadas a gramos, para 250 g de harina. No dice cuánto repollo, sal, carne, manteca ni aceite lleva, y esas cantidades son una estimación mía para arrancar.
 datos:
   - Repollo con sal: 1 hora de reposo, y después escurrir y enjuagar
   - Masa: bien líquida, se pinta con pincel sobre la sartén
@@ -19,49 +19,47 @@ ingredientes:
     lista:
       - id: repollo
         nombre: Repollo, picado
-        cantidad: 500
+        cantidad: 1000
         unidad: g
         nota: estimación
       - id: sal
         nombre: Sal fina, para sacarle el agua al repollo
-        cantidad: 10
+        cantidad: 20
         unidad: g
         nota: estimación; en el video, «bastante». Después se enjuaga
       - id: carne
         nombre: Carne picada
-        cantidad: 150
+        cantidad: 300
         unidad: g
         nota: estimación; en el video, «solo un poquito», para dar sabor. No dice de qué carne es
       - id: manteca
         nombre: Manteca, para dorar la carne
-        cantidad: 10
+        cantidad: 20
         unidad: g
         nota: estimación
       - id: ajinomoto
         nombre: Ajinomoto (glutamato monosódico)
-        cantidad: 4
+        cantidad: 8
         unidad: g
-        nota: 1 cucharadita
       - id: especia
         nombre: Especia 5 sabores (cinco especias chinas)
-        cantidad: 2
+        cantidad: 4
         unidad: g
-        nota: 1 cucharadita; se consigue en supermercados chinos
+        nota: se consigue en supermercados chinos
   - grupo: Masa
     lista:
       - id: agua
         nombre: Agua
-        cantidad: 310
+        cantidad: 600
         unidad: g
-        nota: 1 taza y cuarto
       - id: harina
         nombre: Harina 0000
-        cantidad: 130
+        cantidad: 250
         unidad: g
-        nota: 1 taza; el video no dice qué harina es
+        nota: el video no dice qué harina es
       - id: aceite
         nombre: Aceite
-        cantidad: 5
+        cantidad: 10
         unidad: g
         nota: estimación; en el video, un chorrito
   - grupo: Para cocinar y armar
@@ -97,7 +95,7 @@ ingredientes:
 
 ## Cambios respecto de la original
 
-- Tazas y cucharaditas pasadas a gramos.
+- Todo en gramos, y la receta armada para 250 g de harina (casi el doble que la original), con la misma proporción de agua.
 - Las cantidades de repollo, sal, carne, manteca y aceite: la original no las da.
 
 ## Registro de pruebas

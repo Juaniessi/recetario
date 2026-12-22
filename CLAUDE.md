@@ -161,7 +161,9 @@ dos versiones.
 
 ## Reglas del formato (las que más se olvidan)
 
-- **Gramos y mililitros siempre**, también el huevo (`unidad_natural`, 50 g = 1).
+- **Gramos y mililitros siempre**, también el huevo (`unidad_natural`, 50 g = 1). Tazas y
+  cucharadas no van ni en las notas, ni como aclaración (Juan, 22/12/2026). Si la original
+  usa tazas, armarla sobre un peso redondo de harina (250 g) y no sobre «1 taza».
 - **Lo que va en ml lleva `liquido`** (`agua`, `leche`, `aceite-de-oliva`…): el sitio
   muestra al lado cuántos gramos son, porque Juan pesa todo (22/12/2026). La lista y las
   densidades están en `src/lib/densidad.ts`; si falta un líquido, se agrega ahí con una
