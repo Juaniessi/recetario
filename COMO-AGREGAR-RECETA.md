@@ -50,6 +50,8 @@ manda un mail. El error dice qué archivo y qué campo. Los más comunes:
   grupos con `fuera_de_la_masa: true`. Marcá así las correcciones, las
   alternativas, las coberturas y las extracciones (como la leche de coco), que
   no son parte de la masa.
+- **Los tiempos de los pasos se vuelven timers solos**: escribirlos con número («28 a 35 minutos»,
+  «1,5 a 2 horas», «media hora», «2 h 30») y nombrando para qué son («Horneá…», «Dejala leudar…»).
 - Los números fijos en las notas y el registro de pruebas están bien: cuentan lo
   que pasó, no se escalan.
 - Secciones del cuerpo, en este orden: **Procedimiento**, **Notas**, **Cambios

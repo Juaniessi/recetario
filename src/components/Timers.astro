@@ -1,0 +1,23 @@
+---
+// Los timers que están corriendo, fijos abajo en todas las páginas. Lo maneja src/lib/timers.ts.
+---
+
+<section class="timers" id="timers" aria-label="Timers" hidden>
+  <button type="button" class="timers-sonido" id="timers-sonido" hidden>🔇 Tocá acá para que suene</button>
+  <div id="timers-lista"></div>
+</section>
+<template id="timer-molde">
+  <div class="timer" role="group">
+    <button type="button" class="timer-que" aria-label="Ir al paso">
+      <span class="timer-cuenta"></span>
+      <span class="timer-texto"><span class="timer-paso"></span><span class="timer-detalle"></span></span>
+    </button>
+    <button type="button" class="timer-mas">+1 min</button>
+    <button type="button" class="timer-sacar">✕</button>
+    <button type="button" class="timer-deshacer">Deshacer</button>
+  </div>
+</template>
+
+<script>
+  import '../lib/timers.ts';
+</script>

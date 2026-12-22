@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Timers from '../components/Timers.astro';
 
 interface Props {
   titulo?: string;
@@ -30,5 +31,6 @@ const base = import.meta.env.BASE_URL;
     <main>
       <slot />
     </main>
+    <Timers />
   </body>
 </html>

@@ -285,7 +285,7 @@ body.corrigiendo #pantalla { display: none !important; }
 .globito[data-md] { display: inline; white-space: normal; }
 .globito.muerto { background: #f8d9d8; color: #a3201f; text-decoration: line-through; }
 .globo button { margin: 4px 0 2px; padding: 5px 12px; border: 0; border-radius: 8px; background: #fff; color: #a3201f; font-weight: 600; cursor: pointer; }
-.ed-barra { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px -16px 0; padding: 10px 16px; background: var(--superficie); border-top: 1px solid var(--borde); border-radius: 0 0 14px 14px; user-select: none; }
+.ed-barra { position: sticky; bottom: var(--timers, 0px); z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px -16px 0; padding: 10px 16px; background: var(--superficie); border-top: 1px solid var(--borde); border-radius: 0 0 14px 14px; user-select: none; }
 .corregir dialog { width: min(560px, calc(100vw - 24px)); max-height: 85vh; overflow-y: auto; padding: 6px 18px 12px; border: 0; border-radius: 16px; color: inherit; box-shadow: 0 16px 48px rgb(35 37 46 / 0.35); }
 .corregir dialog::backdrop { background: rgb(35 37 46 / 0.45); }
 .corregir dialog ul { list-style: none; margin: 0 0 14px; padding: 0; }
@@ -363,3 +363,35 @@ body.corrigiendo #pantalla { display: none !important; }
   .peso .ml { font-size: 0.85rem; line-height: 1.3; }
   .peso .igual { display: none; }
 }
+
+/* Los tiempos de los pasos, que se tocan para poner un timer. */
+.tiempo { display: inline-block; min-height: 34px; margin: 1px 0; padding: 0 9px; border: 1px solid #c3c9f2; border-radius: 17px; background: var(--acento-pastel); color: #28327a; font-weight: 600; cursor: pointer; }
+.tiempo::before { content: '⏱ '; }
+.tiempo[aria-pressed='true'] { background: var(--acento); border-color: var(--acento); color: #fff; }
+@media (hover: hover) { .tiempo:not([aria-pressed='true']):hover { border-color: var(--acento); box-shadow: 0 2px 6px rgb(35 37 46 / 0.12); } }
+
+/* Los que están corriendo, fijos abajo. */
+body { padding-bottom: var(--timers, 0px); }
+.timers { position: fixed; inset: auto 0 0; z-index: 20; max-height: 50vh; overflow-y: auto; background: var(--superficie); border-top: 1px solid var(--borde); box-shadow: 0 -6px 20px rgb(35 37 46 / 0.14); padding-bottom: env(safe-area-inset-bottom); user-select: none; }
+.timers button { cursor: pointer; }
+.timers-sonido { display: block; width: 100%; min-height: 48px; border: 0; background: #fff4c7; color: #6b4f00; font-weight: 600; }
+.timer { display: flex; align-items: center; gap: 6px; max-width: 760px; margin: 0 auto; padding: 8px 12px; }
+.timer + .timer { border-top: 1px solid var(--borde); }
+.timer-que { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; text-align: left; }
+.timer-cuenta { font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--acento); }
+.timer-texto { min-width: 0; display: grid; font-size: 0.85rem; line-height: 1.3; }
+.timer-cuenta.con-horas { font-size: 1.15rem; }
+.timer-paso { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; }
+.timer-detalle { color: var(--suave); }
+.timer-mas, .timer-sacar, .timer-deshacer { flex: none; min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie); }
+.timer-mas { font-size: 0.9rem; }
+.timer-deshacer { display: none; font-weight: 600; color: var(--acento); }
+.timer[data-fase='mirar'] { background: #fff4c7; }
+.timer[data-fase='mirar'] .timer-cuenta, .timer[data-fase='mirar'] .timer-detalle { color: #6b4f00; }
+.timer[data-fase='listo'] { background: #c62f2b; color: #fff; }
+.timer[data-fase='listo'] :is(.timer-cuenta, .timer-detalle) { color: #fff; }
+.timer[data-fase='listo'] .timer-mas { background: none; border-color: rgb(255 255 255 / 0.6); }
+.timer[data-fase='listo'] .timer-sacar { background: #fff; border-color: #fff; color: #a3201f; font-weight: 700; }
+.timer[data-fase='sacado'] :is(.timer-mas, .timer-sacar) { display: none; }
+.timer[data-fase='sacado'] .timer-deshacer { display: block; }
+.timer[data-fase='sacado'] .timer-que { opacity: 0.55; }

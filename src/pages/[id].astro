@@ -7,6 +7,7 @@ import MarcarReceta from '../components/MarcarReceta.astro';
 import { leerArbol, nombreDeRama, colorDeRama } from '../lib/categorias.ts';
 import { panadero, pct, textos, type Parte } from '../lib/panadero.ts';
 import { ETIQUETAS, etiquetaIngrediente, htmlIngrediente, htmlPeso, htmlCantidad, htmlUnidadNatural, reemplazarCantidades } from '../lib/receta.ts';
+import { marcarTiempos } from '../lib/tiempos.ts';
 import { numero, masaTotal, pesoEnMasa, cantidad, unidades } from '../lib/escala.ts';
 
 export async function getStaticPaths() {
@@ -27,7 +28,7 @@ if (typeof r.en_desuso === 'string' && !reemplazo) {
 }
 
 await render(entry); // asegura que el HTML del cuerpo esté armado
-const cuerpo = reemplazarCantidades(entry.rendered?.html ?? '', r, entry.filePath ?? entry.id);
+const cuerpo = reemplazarCantidades(marcarTiempos(entry.rendered?.html ?? ''), r, entry.filePath ?? entry.id);
 
 const todos = r.ingredientes.flatMap((g) => g.lista);
 // Lo que se puede usar para «un ingrediente»: lo que tiene cantidad y escala.
@@ -279,6 +280,7 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
   import { cantidad, rinde, factorPorMolde, factorDesde, factorPorUnidades, unidades, leerFactor, leerNumero, leerPorcentaje, porcentaje, numero, type Molde } from '../lib/escala.ts';
   import { panadero, pct, textos, type Parte } from '../lib/panadero.ts';
   import { dato, elemento, quizas, todos, uno } from '../lib/dom.ts';
+  import { alCambiar, encendida, laQuiere, pedirPantalla, sePuede } from '../lib/pantalla.ts';
 
   const cantidades = todos('.cant[data-base]');
   const naturales = todos('.natural');
@@ -544,36 +546,17 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
     contarUnidades();
   }
 
-  // Pantalla encendida mientras se cocina (Chrome Android, Safari iOS 16.4+).
+  // Pantalla encendida mientras se cocina.
   const boton = elemento('pantalla', HTMLButtonElement);
-  if ('wakeLock' in navigator) {
-    let bloqueo: WakeLockSentinel | null = null;
-    let quiere = false;
+  if (sePuede()) {
     const mostrar = () => {
-      boton.setAttribute('aria-pressed', String(!!bloqueo));
-      boton.textContent = bloqueo ? 'Pantalla encendida: sí' : 'Pantalla encendida: no';
+      const porTimer = encendida() && laQuiere('timer');
+      boton.setAttribute('aria-pressed', String(encendida()));
+      boton.textContent = porTimer ? 'Encendida por el timer' : `Pantalla encendida: ${encendida() ? 'sí' : 'no'}`;
     };
-    const pedir = async () => {
-      try {
-        bloqueo = await navigator.wakeLock.request('screen');
-        bloqueo.addEventListener('release', () => {
-          bloqueo = null;
-          mostrar();
-        });
-      } catch {
-        bloqueo = null;
-      }
-      mostrar();
-    };
+    alCambiar(mostrar);
+    mostrar();
     boton.hidden = false;
-    boton.addEventListener('click', async () => {
-      quiere = !bloqueo;
-      if (bloqueo) await bloqueo.release();
-      else await pedir();
-    });
-    // Al volver a la pestaña el navegador lo suelta: se vuelve a pedir.
-    document.addEventListener('visibilitychange', () => {
-      if (quiere && !bloqueo && document.visibilityState === 'visible') pedir();
-    });
+    boton.addEventListener('click', () => pedirPantalla('boton', !laQuiere('boton')));
   }
 </script>

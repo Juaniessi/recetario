@@ -196,6 +196,13 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
   «3», «3x», «0,75x» o «3/4». Reemplazó a la pestaña «Un número», que estaba escondida.
   Para que se note que ya quedó aplicado, sin Enter ni botón, el cuadrito se prende como los
   botones y las cantidades que cambian destellan.
+- **Timers en los pasos** (Juan, 22/12/2026; usa un Samsung): los tiempos del Procedimiento se tocan
+  y arranca un timer, fijo abajo en todo el sitio. Los reconoce `src/lib/tiempos.ts` al compilar, sin
+  marcar nada en la receta (segundos no). Un rango avisa dos veces: al mínimo, unos pitidos; al
+  máximo, suena hasta «Parar». Se guarda a qué hora suena, así cerrar la página no lo corta.
+  Mantiene la pantalla encendida, salvo los de más de 2 horas, que piden usar también la alarma.
+  Con la receta tapada o el celular bloqueado puede no sonar. **No se puede abrir el reloj de
+  Android con el tiempo cargado**: no acepta pedidos del navegador (no tiene `BROWSABLE`).
 - **Todo azúcar dice si va mascabo** (Juan, 22/12/2026): como opción al lado, con su peso, o con un
   aviso en el ingrediente y en las Notas. Hoy va en 5 recetas y no en 5. Lo controla
   `src/lib/azucar.test.ts`, solo en la PC: en GitHub no, para no trabar una corrección del celular.
@@ -230,7 +237,6 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
 
 ## Segunda tanda (pendiente, a pedido)
 
-Timers por paso · registro de pruebas con
-formato (fecha, resultado, tiempo real) · páginas «Mi cocina» (horno, despensa,
+Páginas «Mi cocina» (horno, despensa,
 equipamiento) y «Aprendizajes técnicos» · ícono para la pantalla de inicio del
 celular.
