@@ -138,7 +138,7 @@ const moldeBase = molde ? (molde.forma === 'redondo' ? `molde redondo de ${molde
     return [moldeDeLaPagina(), cambios].filter(Boolean).join(', ').slice(0, variante.maxLength);
   }
   function moldeDeLaPagina(): string {
-    const factor = document.getElementById('factor')?.textContent ?? '×1';
+    const factor = `×${quizas('factor', HTMLInputElement)?.value ?? '1'}`;
     const ancho = quizas('m-ancho', HTMLInputElement)?.value.trim();
     const largo = quizas('m-largo', HTMLInputElement)?.value.trim();
     const redondo = quizas('m-forma', HTMLSelectElement)?.value === 'redondo';

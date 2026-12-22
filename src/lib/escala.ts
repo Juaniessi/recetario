@@ -72,6 +72,15 @@ function aNumero(texto: string): number {
   return Number((deMiles ? texto.replaceAll('.', '') : texto).replace(',', '.'));
 }
 
+// Por cuánto multiplicar, como salga: "3", "3x", "x0,75", "× 1,5", "3/4", "½". Hasta 100:
+// más que eso es un peso escrito en el lugar equivocado. null si no se entiende.
+export function leerFactor(texto: string): number | null {
+  const t = texto.normalize('NFKC').replace(/[\s×x*]/gi, '').replace('⁄', '/');
+  const partes = t.split('/').map(aNumero);
+  const f = partes.length === 2 ? partes[0] / partes[1] : partes[0];
+  return t && partes.length <= 2 && Number.isFinite(f) && f > 0 && f <= 100 ? f : null;
+}
+
 // Lo que se escribe en el cuadrito de %: "10", "-5", "+2,5", "10 %". Vacío o un
 // signo solo es 0 (se está escribiendo); null si no es un porcentaje que sirva.
 export function leerPorcentaje(texto: string): number | null {

@@ -23,7 +23,7 @@ Qué leer, según lo que haya que hacer:
   **categorías** (árbol por tipo de comida, con comidas principales separadas
   de postres, más botones Dulce / Salado, Equipo e Ingrediente principal) y
   **escalar** (por molde o fuente, por huevos enteros, por un ingrediente, por
-  masa total, por rinde y por un número; todas a la vista en pestañas).
+  masa total y por rinde, a la vista en pestañas; y por un número, escrito arriba de todo).
 - Escribir en castellano rioplatense, con voseo. Nombres y marcas locales
   (Tronador, Pehuenia, Las Tres Niñas).
 - **Ante la duda, preguntar.** Juan puede dar por sentado que Claude se acuerda

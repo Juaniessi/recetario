@@ -815,7 +815,5 @@ elemento('c-listo', HTMLButtonElement).addEventListener('click', terminar);
 
 llenar();
 leerBorrador();
-numerar();
-pintarPorcentajes();
-contar();
+alCambiar(); // deja el borrador igual a lo que se ve
 alVolver('correccion', dato(caja, 'receta'), terminar);

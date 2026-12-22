@@ -55,9 +55,22 @@ jobs:
       - name: Preparar
         run: npm ci
 
+      # Para reconocer un pedido mandado dos veces.
+      - name: Ver los pedidos ya hechos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue list --state closed --limit 20 --json number,body,author,stateReason > "$RUNNER_TEMP/hechos.json"
+
       - name: Escribir el pedido en la receta
         id: pedido
-        run: node scripts/aplicar-pedido.ts
+        run: HECHOS="$RUNNER_TEMP/hechos.json" node scripts/aplicar-pedido.ts
+
+      - name: Cerrar el repetido
+        if: steps.pedido.outputs.repetido
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPETIDO: ${{ steps.pedido.outputs.repetido }}
+        run: gh issue close "$ISSUE" --comment "Ya estaba hecho en el pedido #$REPETIDO. No hizo falta cambiar nada."
 
       # Los mismos controles que al subir desde la PC. Si algo falla, no se guarda nada.
       - name: Controlar

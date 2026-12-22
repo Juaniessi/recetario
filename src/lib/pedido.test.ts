@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import { pedidoDelLink } from './github.ts';
+import { pedidoDelLink, yaHecho, type IssueHecho } from './github.ts';
 import assert from 'node:assert/strict';
 import { anotar, aFecha, leerPedido, linkDelPedido, renglon, revisar, type Prueba } from './pedido.ts';
 
@@ -17,19 +17,20 @@ test('GitHub cambia los saltos de línea: se lee igual', () => {
   assert.deepEqual(leerPedido(body.replaceAll('\n', '\r\n')), P);
 });
 
-test('el link pasa por el inicio de sesión y trae cómo volver a la receta', () => {
+test('el link trae cómo volver a la receta', () => {
   const link = linkDelPedido(P, 'x');
-  const { destino, body, clave } = pedidoDelLink(link);
-  assert.ok(link.startsWith('https://github.com/login?return_to='));
-  assert.equal(destino.origin + destino.pathname, 'https://github.com/Juaniessi/recetario/issues/new');
+  const { body, clave } = pedidoDelLink(link);
+  assert.ok(link.startsWith('https://github.com/Juaniessi/recetario/issues/new?'));
   assert.ok(clave && body.includes(`(https://juaniessi.github.io/recetario/brownie-manteca-dorada/?enviado=${clave})`));
   assert.notEqual(clave, pedidoDelLink(linkDelPedido({ ...P, texto: 'otra' }, 'x')).clave);
 });
 
-test('uno enorme va directo: el inicio de sesión no aguanta links tan largos', () => {
-  const link = linkDelPedido({ ...P, texto: 'ñandú «así» '.repeat(120) }, 'x');
-  assert.ok(link.startsWith('https://github.com/Juaniessi/recetario/issues/new?'));
-  assert.ok(pedidoDelLink(link).clave);
+test('un pedido repetido se reconoce', () => {
+  const hecho = (n: number, body: string, stateReason = 'COMPLETED', login = 'Juaniessi'): IssueHecho => ({ number: n, body, stateReason, author: { login } });
+  const body = pedidoDelLink(linkDelPedido(P, 'x')).body.replaceAll('\n', '\r\n');
+  assert.equal(yaHecho(P, [hecho(9, 'hola'), hecho(8, 'x\n```json\n{roto\n```'), hecho(7, body)]), 7);
+  assert.equal(yaHecho({ ...P, texto: 'otra' }, [hecho(7, body)]), undefined);
+  assert.equal(yaHecho(P, [hecho(7, body, 'NOT_PLANNED'), hecho(6, body, 'COMPLETED', 'otro')]), undefined);
 });
 
 test('un issue común no es un pedido', () => {

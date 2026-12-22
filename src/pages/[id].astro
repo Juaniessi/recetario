@@ -57,7 +57,6 @@ const modos: string[][] = [
   pesables.length > 0 && ['ingrediente', 'Un ingrediente'],
   masa.total > 0 && ['masa', 'Masa total'],
   r.rinde && ['rinde', 'Lo que rinde'],
-  pesables.length > 0 && ['numero', 'Un número'],
 ].filter((m) => m !== undefined && m !== false);
 const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»`)]
   .filter(Boolean)
@@ -113,10 +112,10 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
     </ul>
   )}
 
-  {modos.length > 0 && (
+  {(modos.length > 0 || pesables.length > 0) && (
     <>
       <div class="factor-barra">
-        <span class="factor-texto">Cantidades <b id="factor">×1</b></span>
+        <label class="factor-texto">Cantidades <span class="factor-campo">×<input id="factor" value="1" inputmode="decimal" autocomplete="off" maxlength="7" aria-label="Multiplicar la receta por" /></span></label>
         <span class="chips">
           <button class="chip" type="button" data-x="0.5">×½</button>
           <button class="chip" type="button" data-x="1">×1</button>
@@ -124,7 +123,7 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
         </span>
       </div>
 
-      <section class="escalar">
+      {modos.length > 0 && <section class="escalar">
         <h2>Escalar por…</h2>
         <div class="chips" role="tablist">
           {modos.map(([id, nombre], i) => (
@@ -200,14 +199,7 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
             </div>
           </div>
         )}
-
-        <div class="modo" data-panel="numero" hidden>
-          <div class="fila">
-            <span>Multiplicar por</span>
-            <input id="x-libre" inputmode="decimal" placeholder="1,5" aria-label="Factor" />
-          </div>
-        </div>
-      </section>
+      </section>}
     </>
   )}
 
@@ -284,14 +276,14 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
 </Base>
 
 <script>
-  import { cantidad, rinde, factorPorMolde, factorDesde, factorPorUnidades, unidades, leerNumero, leerPorcentaje, porcentaje, numero, type Molde } from '../lib/escala.ts';
+  import { cantidad, rinde, factorPorMolde, factorDesde, factorPorUnidades, unidades, leerFactor, leerNumero, leerPorcentaje, porcentaje, numero, type Molde } from '../lib/escala.ts';
   import { panadero, pct, textos, type Parte } from '../lib/panadero.ts';
   import { dato, elemento, quizas, todos, uno } from '../lib/dom.ts';
 
   const cantidades = todos('.cant[data-base]');
   const naturales = todos('.natural');
-  const salida = document.getElementById('factor');
-  const CAMPOS = ['x-libre', 'x-rinde', 'd-cant', 'm-ancho', 'm-largo', 'h-cant', 't-cant'];
+  const salida = quizas('factor', HTMLInputElement);
+  const CAMPOS = ['x-rinde', 'd-cant', 'm-ancho', 'm-largo', 'h-cant', 't-cant'];
   let actual = 1;
   // El % de cada ingrediente, por su lugar en la receta. Solo vive en la página (y
   // en la dirección, para no perderlo si el celular la recarga).
@@ -350,11 +342,17 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
     history.replaceState(null, '', s ? `#${s}` : location.pathname + location.search);
   }
 
+  function escribirFactor() {
+    if (!salida) return;
+    salida.value = numero(Math.round(actual * 100) / 100);
+    salida.removeAttribute('aria-invalid');
+  }
+
   // «origen» es el campo o botón que se tocó; null al abrir la página.
   function aplicar(factor: number, origen: HTMLElement | null) {
     actual = factor;
     escribirCantidades();
-    if (salida) salida.textContent = `×${numero(Math.round(factor * 100) / 100)}`;
+    if (salida && salida !== origen) escribirFactor();
     for (const b of todos('[data-x]')) b.setAttribute('aria-pressed', String(Number(b.dataset.x) === factor));
     // Los otros campos se vacían para que no muestren algo que ya no vale.
     const grupo = origen?.closest('.modo');
@@ -425,11 +423,16 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
 
   todos('[data-x]').forEach((b) => b.addEventListener('click', () => aplicar(Number(b.dataset.x), b)));
 
-  const xLibre = quizas('x-libre', HTMLInputElement);
-  xLibre?.addEventListener('input', () => {
-    const f = leerNumero(xLibre.value);
-    if (f) aplicar(f, xLibre);
+  // «3», «3x» o «0,75x», escrito en el lugar. Al salir queda prolijo; si no se entiende,
+  // se marca en rojo y vuelve al último que valía.
+  salida?.addEventListener('focus', () => salida.select());
+  salida?.addEventListener('input', () => {
+    const f = leerFactor(salida.value);
+    salida.toggleAttribute('aria-invalid', !f && !!salida.value.trim());
+    if (f) aplicar(f, salida);
   });
+  salida?.addEventListener('blur', escribirFactor);
+  salida?.addEventListener('keydown', (e) => e.key === 'Enter' && salida.blur());
 
   const xRinde = quizas('x-rinde', HTMLInputElement);
   xRinde?.addEventListener('input', () => {

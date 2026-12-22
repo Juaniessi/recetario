@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { redondear, cantidad, rinde, factorPorMolde, factorDesde, leerNumero, factorPorUnidades, unidades, masaTotal, leerPorcentaje, porcentaje, type Cantidad } from './escala.ts';
+import { redondear, cantidad, rinde, factorPorMolde, factorDesde, leerNumero, leerFactor, factorPorUnidades, unidades, masaTotal, leerPorcentaje, porcentaje, type Cantidad } from './escala.ts';
 
 const ing = (cantidad: Cantidad, extra: { unidad?: string; opcional?: boolean } = {}) => ({ nombre: 'x', cantidad, unidad: 'g', escala: true, opcional: false, ...extra });
 // El brownie de 20 × 20 con chocolate 70 %.
@@ -96,4 +96,9 @@ test('el punto separa miles y la coma, decimales', () => {
   assert.equal(leerPorcentaje('2.5'), 2.5);
   assert.equal(leerNumero('0'), null);
   assert.equal(leerNumero('abc'), null);
+});
+
+test('por cuánto multiplicar, como salga escrito', () => {
+  for (const [t, f] of [['3', 3], ['3x', 3], ['0,75x', 0.75], ['x0.75', 0.75], ['× 1,5', 1.5], ['3/4', 0.75], ['½', 0.5], ['2X', 2]] as const) assert.equal(leerFactor(t), f, t);
+  for (const t of ['', 'x', '0', '-2', 'dos', '1/0', '1/2/3', '1.500', '3x2y']) assert.equal(leerFactor(t), null, t);
 });

@@ -109,9 +109,9 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
 
 - **Brownie con base 20 × 20 y chocolate 70 %** (sus números). La versión de
   30 × 30 con 54 % quedó en el registro de pruebas.
-- **Seis formas de escalar, a la vista en pestañas**: molde, huevos, un
+- **Cinco formas de escalar, a la vista en pestañas**: molde, huevos, un
   ingrediente (por ejemplo, «quiero usar 700 g de harina»), masa total («quiero
-  1 kg de masa»), lo que rinde y un número. **Por huevos** existe porque romper
+  1 kg de masa») y lo que rinde; y un número, arriba de todo. **Por huevos** existe porque romper
   un huevo y usar una parte desperdicia: el peso de cada huevo se puede cambiar y
   el navegador lo recuerda entre recetas.
 - **Paleta clara y en pastel**, sin modo oscuro: un color por rama grande
@@ -182,13 +182,18 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
   rechaza y no se pisa nada. Lo corregido queda en el navegador hasta que se manda. No se
   tocan desde ahí las categorías, el molde, la fuente ni las tablas.
 
-- **Ir a GitHub y volver** (22/12/2026): con la app de GitHub instalada, el celular abría el
-  pedido en la app y Juan quedaba ahí. Ahora el link pasa por `github.com/login?return_to=…`, que
-  la app no toma (en iPhone lo dicen las reglas que publica GitHub; en Android no está
-  confirmado), y va en la misma pestaña. El pedido trae un link «Volver a la receta» con una clave:
-  si es la del último que se mandó desde ese navegador, la página borra el borrador y avisa
-  «Mandado». Por ese camino GitHub da error con links de más de unas 6500 letras: los que pasan de
-  5500 van directo.
+- **Ir a GitHub y volver** (22/12/2026): con la app de GitHub instalada, el celular abre el pedido
+  en la app, y Juan vuelve con el gesto de atrás. Se probó pasar por `github.com/login?return_to=…`
+  para que quedara en el navegador: la app se abrió igual, en el paso siguiente, y se sacó.
+  Lo que quedó: el pedido va en la misma pestaña y lleva una clave; al volver, de cualquier forma,
+  la página busca esa clave en los issues públicos del repo (sin sesión, hasta 60 consultas por
+  hora). Si está, borra el borrador y avisa «Mandado»; si no, lo escrito sigue ahí. También sirve el
+  link «Volver a la receta» del pedido.
+- **Un pedido mandado dos veces** se cierra solo con «Ya estaba hecho en el pedido #N»: el workflow
+  compara con los últimos 20 pedidos cumplidos. Si la receta se volvió atrás, el mismo cambio se
+  puede pedir de nuevo.
+- **Escribir la escala** (Juan, 22/12/2026): al lado de ×½, ×1 y ×2 hay un cuadrito donde se escribe
+  «3», «3x», «0,75x» o «3/4». Reemplazó a la pestaña «Un número», que estaba escondida.
 
 ## Pendientes
 

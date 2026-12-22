@@ -4,26 +4,53 @@ import { huella } from './huella.ts';
 
 const REPO = 'https://github.com/Juaniessi/recetario';
 const SITIO = 'https://juaniessi.github.io/recetario';
-const LARGO_POR_LOGIN = 5500; // más largo, el inicio de sesión de GitHub da error (medido: entre 6500 y 7000)
+const DUENO = 'Juaniessi';
 
 // El link que abre GitHub con el pedido escrito. El JSON del final es lo que lee el programa.
-// Pasa por el inicio de sesión, que lleva solo al pedido: la app de GitHub no se queda con
-// esa dirección (sí con las de los issues) y todo sigue en el navegador (Juan, 22/12/2026).
-// Un pedido enorme va directo, aunque se abra la app.
+// La clave es distinta en cada pedido, aunque pida lo mismo: con ella la página ve si se creó.
 export function linkDeIssue(titulo: string, explicacion: string, datos: { receta: string }): string {
   const json = JSON.stringify(datos);
-  const volver = `Después, tocá acá: **[← Volver a la receta](${SITIO}/${datos.receta}/?enviado=${huella(json)})**`;
+  const clave = huella(`${Date.now()} ${json}`);
+  const volver = `Después, tocá acá: **[← Volver a la receta](${SITIO}/${datos.receta}/?enviado=${clave})**`;
   const body = [explicacion, '', volver, '', '```json', json, '```'].join('\n');
-  const directo = `${REPO}/issues/new?${new URLSearchParams({ title: titulo, body })}`;
-  const porLogin = `https://github.com/login?${new URLSearchParams({ return_to: directo })}`;
-  return porLogin.length <= LARGO_POR_LOGIN ? porLogin : directo;
+  return `${REPO}/issues/new?${new URLSearchParams({ title: titulo, body })}`;
 }
 
-// Lo que lleva un link: a qué página de GitHub va y con qué escrito.
+const claveDe = (cuerpo: string) => /\?enviado=(\w+)\)/.exec(cuerpo)?.[1] ?? '';
+
+// Lo que lleva escrito un link.
 export function pedidoDelLink(link: string) {
-  const destino = new URL(new URL(link).searchParams.get('return_to') ?? link);
-  const body = destino.searchParams.get('body') ?? '';
-  return { destino, titulo: destino.searchParams.get('title') ?? '', body, clave: /\?enviado=(\w+)\)/.exec(body)?.[1] ?? '' };
+  const { searchParams } = new URL(link);
+  const body = searchParams.get('body') ?? '';
+  return { titulo: searchParams.get('title') ?? '', body, clave: claveDe(body) };
+}
+
+// ¿Juan ya creó ese pedido? Los issues son públicos: se pregunta sin sesión ni claves.
+export async function seCreo(clave: string): Promise<boolean> {
+  const url = `https://api.github.com/repos/${DUENO}/recetario/issues?state=all&per_page=10&creator=${DUENO}`;
+  const r = await fetch(url, { cache: 'no-store' });
+  if (!r.ok) return false;
+  const issues: { body: string | null }[] = await r.json();
+  return issues.some((i) => claveDe(i.body ?? '') === clave);
+}
+
+export interface IssueHecho {
+  number: number;
+  body: string;
+  stateReason: string;
+  author: { login: string };
+}
+// El número del pedido ya cumplido que pedía exactamente lo mismo, si lo hay.
+export function yaHecho(datos: unknown, hechos: IssueHecho[]): number | undefined {
+  const igual = JSON.stringify(datos);
+  return hechos.find((h) => {
+    if (h.author.login !== DUENO || h.stateReason !== 'COMPLETED') return false;
+    try {
+      return JSON.stringify(datosDelIssue(h.body)) === igual;
+    } catch {
+      return false;
+    }
+  })?.number;
 }
 
 // Los datos que trae un issue, sin revisar, o null si es un issue común.

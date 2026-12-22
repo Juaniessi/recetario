@@ -6,7 +6,7 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs
 import { fileURLToPath } from 'node:url';
 import { esCorreccion, revisarCorreccion } from '../src/lib/correccion.ts';
 import { corregir } from '../src/lib/corregir.ts';
-import { datosDelIssue } from '../src/lib/github.ts';
+import { datosDelIssue, yaHecho, type IssueHecho } from '../src/lib/github.ts';
 import { describir, esMarca, estaEnDesuso, marcar, revisarMarca } from '../src/lib/marca.ts';
 import { anotar, fechaLegible, revisar } from '../src/lib/pedido.ts';
 
@@ -50,11 +50,37 @@ function aplicar(datos: unknown) {
   return { receta: p.receta, mensaje: `Prueba anotada: ${p.receta} (${fechaLegible(p.fecha)})`, aviso: 'la prueba quedó anotada.' };
 }
 
+// Los pedidos ya cumplidos, que deja el workflow. Sin la lista se sigue igual.
+function hechos(): IssueHecho[] {
+  const archivo = process.env.HECHOS;
+  return archivo && existsSync(archivo) ? JSON.parse(readFileSync(archivo, 'utf8')) : [];
+}
+
+// Mandado dos veces: una prueba quedaría anotada doble; lo demás ya no se puede aplicar.
+function repetido(datos: unknown): number | undefined {
+  const n = yaHecho(datos, hechos());
+  if (!n || !(esMarca(datos) || esCorreccion(datos))) return n;
+  const { receta } = esMarca(datos) ? revisarMarca(datos) : revisarCorreccion(datos);
+  const archivo = archivoDe(receta);
+  const antes = readFileSync(archivo, 'utf8');
+  try {
+    aplicar(datos);
+  } catch {
+    return n;
+  }
+  writeFileSync(archivo, antes);
+  return undefined;
+}
+
 try {
   const evento = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH ?? '', 'utf8'));
   const datos = datosDelIssue(String(evento.issue?.body ?? ''));
+  const anterior = datos === null ? undefined : repetido(datos);
   if (datos === null) {
     dejar('hay', 'no');
+  } else if (anterior) {
+    dejar('hay', 'no');
+    dejar('repetido', String(anterior));
   } else {
     const hecho = aplicar(datos);
     dejar('hay', 'si');
