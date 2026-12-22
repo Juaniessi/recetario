@@ -1,39 +1,45 @@
 // Armado de la página de una receta, al compilar.
-import { cantidad, rinde, unidades } from './escala.js';
+import type { CollectionEntry } from 'astro:content';
+import { cantidad, rinde, unidades, type Cantidad } from './escala.ts';
 
-const escapar = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// Los tipos salen del esquema de src/content.config.ts: no se escriben dos veces.
+export type Receta = CollectionEntry<'recetas'>['data'];
+export type Ingrediente = Receta['ingredientes'][number]['lista'][number];
+
+const ENTIDADES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+const escapar = (t = '') => t.replace(/[&<>"]/g, (c) => ENTIDADES[c]);
 
 // Una cantidad que el script de la página reescala. Si no escala, texto fijo.
-export function htmlCantidad(base, unidad, escala = true) {
+export function htmlCantidad(base: Cantidad, unidad?: string, escala = true): string {
   const texto = cantidad(base, 1, unidad);
   if (!escala) return `<span class="cant fija">${texto}</span>`;
   const datos = Array.isArray(base) ? base.join(',') : base;
   return `<span class="cant" data-base="${datos}" data-unidad="${escapar(unidad)}">${texto}</span>`;
 }
 
-export function htmlRinde(r) {
+export function htmlRinde(r: NonNullable<Receta['rinde']>): string {
   return `<span class="cant" data-base="${r.cantidad}" data-unidad="${escapar(r.unidad)}" data-entero>${rinde(r.cantidad, 1)} ${escapar(r.unidad)}</span>`;
 }
 
-export function htmlIngrediente(ing) {
+export function htmlIngrediente(ing: Ingrediente): string {
   if (ing.cantidad === undefined) return `<span class="cant fija">${escapar(ing.texto)}</span>`;
   return htmlCantidad(ing.cantidad, ing.unidad, ing.escala);
 }
 
 // "≈ 3,5 huevos", que el script de la página recalcula al escalar.
-export function htmlUnidadNatural(ing) {
+export function htmlUnidadNatural(ing: Ingrediente): string {
   const u = ing.unidad_natural;
-  if (!u || Array.isArray(ing.cantidad)) return '';
+  if (!u || typeof ing.cantidad !== 'number') return '';
   const n = unidades(ing.cantidad, u.gramos);
   return `<span class="natural" data-base="${ing.cantidad}" data-gramos="${u.gramos}" data-nombre="${escapar(u.nombre)}" data-plural="${escapar(u.plural)}">≈ ${n} ${n === '1' ? escapar(u.nombre) : escapar(u.plural)}</span>`;
 }
 
 // Reemplaza {id} y {rinde} en el procedimiento por la cantidad escalable.
 // Un {id} que no existe corta la compilación: mejor un error que un paso mudo.
-export function reemplazarCantidades(html, receta, archivo) {
-  const porId = new Map();
+export function reemplazarCantidades(html: string, receta: Receta, archivo: string): string {
+  const porId = new Map<string, Ingrediente>();
   for (const grupo of receta.ingredientes) for (const ing of grupo.lista) if (ing.id) porId.set(ing.id, ing);
-  return html.replace(/\{([a-z0-9-]+)\}/g, (_, id) => {
+  return html.replace(/\{([a-z0-9-]+)\}/g, (_, id: string) => {
     if (id === 'rinde') {
       if (!receta.rinde) throw new Error(`${archivo}: un paso usa {rinde} y la receta no tiene «rinde».`);
       return htmlRinde(receta.rinde);
@@ -51,7 +57,7 @@ export const ETIQUETAS = {
 };
 
 // "pistacho" -> "Pistacho" · "dulce-de-leche" -> "Dulce de leche"
-export function etiquetaIngrediente(slug) {
+export function etiquetaIngrediente(slug: string): string {
   const t = slug.replaceAll('-', ' ');
   return t.charAt(0).toUpperCase() + t.slice(1);
 }

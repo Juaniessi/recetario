@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { redondear, cantidad, rinde, factorPorMolde, factorDesde, leerNumero, factorPorUnidades, unidades, masaTotal } from './escala.js';
+import { redondear, cantidad, rinde, factorPorMolde, factorDesde, leerNumero, factorPorUnidades, unidades, masaTotal, type Cantidad } from './escala.ts';
 
-const ing = (cantidad, extra = {}) => ({ nombre: 'x', cantidad, unidad: 'g', escala: true, opcional: false, ...extra });
+const ing = (cantidad: Cantidad, extra: { unidad?: string; opcional?: boolean } = {}) => ({ nombre: 'x', cantidad, unidad: 'g', escala: true, opcional: false, ...extra });
 // El brownie de 20 × 20 con chocolate 70 %.
 const BROWNIE = [
   {

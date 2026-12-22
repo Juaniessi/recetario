@@ -37,6 +37,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Después de compilar: así un error en una receta sale primero, con su nombre.
+      - name: Tipos
+        run: npm run tipos
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

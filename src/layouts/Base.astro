@@ -1,6 +1,9 @@
 ---
 import '../styles/global.css';
 
+interface Props {
+  titulo?: string;
+}
 const { titulo } = Astro.props;
 const base = import.meta.env.BASE_URL;
 ---

@@ -126,18 +126,16 @@ Lo que necesita, y cómo comprobarlo:
 
 1. **Git para Windows** (`git --version`), que trae el Git Credential Manager:
    es el que abre la ventana de GitHub al subir.
-2. **Node 22.23 o más** (`node --version`). Lo pide Astro 7.
+2. **Node 22.23.4 o más** (`node --version`). Lo pide Astro 7.
 3. Traer el repo (es público: no pide autorización):
    ```
    git clone https://github.com/Juaniessi/recetario.git
    cd recetario
    npm ci
    ```
-4. Decirle a git quién es Juan (si falta, el script lo avisa y dice cómo):
-   ```
-   git config --global user.name "Juan"
-   git config --global user.email "<el mail de su cuenta de GitHub>"
-   ```
+4. El nombre y el mail de los commits los pone el script en este repo: es el mail
+   privado de GitHub (`…@users.noreply.github.com`), porque el repo es público y el
+   mail de cada commit se ve. No cambiarlo por el Gmail de Juan.
 5. Probar: `node scripts/subir.mjs --prueba` tiene que terminar en «Todo bien:
    compila sin errores».
 6. Abrir las sesiones de Claude **en la carpeta del repo**, así se carga este
@@ -184,13 +182,23 @@ dos versiones.
   también `datos` o el ingrediente, y explicarlo en «Cambios respecto de la
   original».
 
+## El código
+
+- **TypeScript desde el 22/12/2026** (`src/lib/*.ts` y lo que va adentro de los
+  `.astro`). `npm run tipos` lo controla y tiene que dar 0 errores; también corre
+  antes de subir y en GitHub. Los scripts de `scripts/` siguen en `.mjs`, con los
+  tipos en comentarios.
+- En el navegador, los elementos se buscan con `src/lib/dom.ts`, no con
+  `document.getElementById`.
+- TypeScript va en la versión 6: `@astrojs/check` todavía no acepta la 7.
+
 ## Trampas
 
 - En la PC del trabajo no hay Python: para scripts, Node.
 - `npm run build` a veces termina con «Assertion failed … async.c»: es ruido de
   Node en Windows después de terminar; lo que vale es si dice `Complete!` o un error.
 - Astro 7 trae su propio motor de Markdown: los `{id}` se reemplazan sobre el
-  HTML ya armado (`src/lib/receta.js`), no con un plugin de remark.
+  HTML ya armado (`src/lib/receta.ts`), no con un plugin de remark.
 
 ## Al terminar
 

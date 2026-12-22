@@ -1,0 +1,11 @@
+{
+  // Control de tipos: «npm run tipos». Mira src/ (también lo que va adentro de los .astro) y scripts/.
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": true
+  },
+  "include": [".astro/types.d.ts", "src/**/*", "scripts/**/*"],
+  "exclude": ["dist", "node_modules"]
+}

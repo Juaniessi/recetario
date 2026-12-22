@@ -23,9 +23,10 @@ No hay backend ni base de datos: el escalado y los filtros corren en el navegado
 | `src/content/recetas/*.md` | Una receta por archivo |
 | `src/content.config.ts` | El esquema de la receta. Valida unidades (g, ml) y que las ramas existan |
 | `src/data/categorias.yml` | El árbol de categorías por tipo de comida |
-| `src/lib/escala.js` | Cuentas del escalado: factor, redondeo, molde, desde un ingrediente |
-| `src/lib/filtros.js` | Cuentas de los filtros del inicio |
-| `src/lib/receta.js` | Reemplaza `{id}` en los pasos por la cantidad escalable; un `{id}` inexistente corta la compilación |
+| `src/lib/escala.ts` | Cuentas del escalado: factor, redondeo, molde, desde un ingrediente |
+| `src/lib/filtros.ts` | Cuentas de los filtros del inicio |
+| `src/lib/dom.ts` | Buscar elementos en la página sabiendo qué son |
+| `src/lib/receta.ts` | Reemplaza `{id}` en los pasos por la cantidad escalable; un `{id}` inexistente corta la compilación |
 | `src/components/Tarjeta.astro` | La tarjeta de una receta, para la lista y para «Recetas viejas» |
 | `src/components/Miniatura.astro` | La imagen de la tarjeta: `src/fotos/<receta>.jpg` si hay, si no `src/dibujos/<receta>.svg`, si no el genérico |
 | `scripts/foto.mjs` | Prepara una foto propia: la achica y le saca la ubicación |
@@ -70,6 +71,7 @@ pasos 1 y 2 y no sube nada: es lo que corre Claude para verificar.
 npm install
 npm test          # escalado y filtros
 npm run build     # compila; si una receta está mal, dice cuál
+npm run tipos     # controla el código (TypeScript)
 npm run preview   # http://localhost:4321/recetario/
 ```
 
@@ -125,8 +127,21 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
 - Cada tarjeta tiene su dibujo, o una foto propia si hay.
 - «De la casa» (`de_la_casa`) y «Recetas viejas» (`en_desuso`). El brownie de
   manteca dorada es de la casa, y el brownie húmedo pasó a recetas viejas.
+- **Seguridad**: Astro 7.5.3, y los commits llevan el mail privado de GitHub (los
+  anteriores quedan como estaban). `npm audit` sigue marcando 4 avisos
+  moderados, todos por `css-what`, que llega con Astro y se usa solo al compilar:
+  se van cuando Astro lo actualice.
+- **El código pasó a TypeScript**, sin cambios en el sitio.
 
 ## Pendientes
+
+- **Panel para editar desde el celular** (propuesto el 22/12/2026, a partir del de
+  los feriados). Hechos: 1, seguridad; 2, TypeScript. Faltan: 3, el panel con la
+  entrada, anotar pruebas y marcar «De la casa» o «En desuso»; 4, el editor con
+  arrastrar y soltar; 5, recetas nuevas y fotos. Idea: en Cloudflare, en una
+  cuenta de Juan (no la de la empresa), entrada con código por mail, y las recetas
+  siguen siendo los `.md` del repo. **Antes del 3 falta que Juan decida** si acepta
+  una llave de GitHub guardada en Cloudflare o prefiere entrar con GitHub cada vez.
 
 - Brownie de manteca dorada: probar la sal a 4 g batida con los huevos, y
   anotar el tiempo real de horno y el día (la primera prueba no los registró).

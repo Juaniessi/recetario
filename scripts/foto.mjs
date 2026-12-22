@@ -9,6 +9,7 @@ import sharp from 'sharp';
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 const [origen, receta] = process.argv.slice(2);
 
+/** @param {string} mensaje @returns {never} */
 function salir(mensaje) {
   console.log(mensaje);
   process.exit(1);

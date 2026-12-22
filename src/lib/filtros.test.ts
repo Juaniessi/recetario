@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { vacia, filtrar, contarRama, contarValor, leerSeleccion, escribirSeleccion, normalizar, ingredientesQueCoinciden } from './filtros.js';
+import { vacia, filtrar, contarRama, contarValor, leerSeleccion, escribirSeleccion, normalizar, ingredientesQueCoinciden, type Seleccion } from './filtros.ts';
 
-const r = (nombre, cats, sabor, equipo, ingredientes) => ({ nombre, cats, sabor: [sabor], equipo, ingredientes: ingredientes.map(normalizar), texto: normalizar(nombre) });
+const r = (nombre: string, cats: string[], sabor: string, equipo: string[], ingredientes: string[]) => ({ nombre, cats, sabor: [sabor], equipo, ingredientes: ingredientes.map(normalizar), texto: normalizar(nombre) });
 
 // Las 10 recetas, con algunos de sus ingredientes.
 const RECETAS = [
@@ -18,7 +18,7 @@ const RECETAS = [
   r('Ganache', ['postres-y-pasteleria/chocolate', 'basicos'], 'dulce', ['sin-horno', 'cacerola'], ['Chocolate cobertura', 'Crema de leche', 'Manteca']),
 ];
 
-const nombres = (sel) => filtrar(RECETAS, { ...vacia(), ...sel }).map((x) => x.nombre);
+const nombres = (sel: Partial<Seleccion>) => filtrar(RECETAS, { ...vacia(), ...sel }).map((x) => x.nombre);
 
 test('sin filtros salen las 10', () => {
   assert.equal(nombres({}).length, 10);

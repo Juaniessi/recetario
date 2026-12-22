@@ -2,8 +2,8 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Tarjeta from '../components/Tarjeta.astro';
-import { leerArbol } from '../lib/categorias.js';
-import { ETIQUETAS } from '../lib/receta.js';
+import { leerArbol } from '../lib/categorias.ts';
+import { ETIQUETAS } from '../lib/receta.ts';
 
 const arbol = leerArbol();
 // Las de la casa, primeras; después, por título. Las en desuso van aparte, al final.
@@ -116,39 +116,45 @@ const transversales = [
 </Base>
 
 <script>
-  import { vacia, filtrar, contarRama, contarValor, alternar, leerSeleccion, escribirSeleccion, enRama, normalizar, ingredientesQueCoinciden } from '../lib/filtros.js';
+  import { vacia, filtrar, contarRama, contarValor, alternar, leerSeleccion, escribirSeleccion, enRama, normalizar, ingredientesQueCoinciden , type Grupo } from '../lib/filtros.ts';
+  import { dato, elemento, quizas, todos, uno } from '../lib/dom.ts';
 
-  const tarjetas = [...document.querySelectorAll('.tarjeta')];
-  const todas = tarjetas.map((el) => {
-    const nombres = el.dataset.ingredientes.split('|');
+  const todas = todos('.tarjeta').map((el) => {
+    const nombres = dato(el, 'ingredientes').split('|');
     return {
       el,
       nombres,
-      cats: el.dataset.cats.split(' '),
-      sabor: [el.dataset.sabor],
-      equipo: el.dataset.equipo.split(' '),
+      cats: dato(el, 'cats').split(' '),
+      sabor: [dato(el, 'sabor')],
+      equipo: dato(el, 'equipo').split(' '),
       ingredientes: nombres.map(normalizar),
-      texto: el.dataset.texto,
+      texto: dato(el, 'texto'),
     };
   });
   // Las viejas se filtran igual, pero no suman en los números de los botones.
-  const cajaViejas = document.getElementById('viejas');
-  const esVieja = (r) => Boolean(cajaViejas?.contains(r.el));
+  const cajaViejas = quizas('viejas', HTMLDetailsElement);
+  const esVieja = (r: { el: HTMLElement }) => Boolean(cajaViejas?.contains(r.el));
   const recetas = todas.filter((r) => !esVieja(r));
   const viejas = todas.filter(esVieja);
   let buscando = false;
-  const buscar = document.getElementById('buscar');
-  const buscarIng = document.getElementById('buscar-ing');
+  const buscar = elemento('buscar', HTMLInputElement);
+  const buscarIng = elemento('buscar-ing', HTMLInputElement);
   let sel = { ...vacia(), ...leerSeleccion(location.search) };
   buscar.value = sel.q;
   buscarIng.value = sel.ing;
+
+  // El número que lleva cada botón.
+  function ponerNumero(b: HTMLElement, n: number) {
+    const el = uno('.n', b);
+    if (el) el.textContent = String(n);
+  }
 
   function pintar() {
     const quedan = new Set(filtrar(recetas, sel));
     const quedanViejas = new Set(filtrar(viejas, sel));
     if (cajaViejas) {
       cajaViejas.hidden = quedanViejas.size === 0;
-      document.getElementById('cuantas-viejas').textContent = quedanViejas.size;
+      elemento('cuantas-viejas', HTMLElement).textContent = String(quedanViejas.size);
       // Al buscar por escrito se abre sola, y al borrar la búsqueda se cierra.
       const escribio = Boolean(sel.q || sel.ing);
       if (escribio !== buscando) cajaViejas.open = escribio;
@@ -158,51 +164,53 @@ const transversales = [
       const queda = quedan.has(r) || quedanViejas.has(r);
       r.el.hidden = !queda;
       // Con un ingrediente escrito, la tarjeta dice cuáles de los suyos coincidieron.
-      const lleva = r.el.querySelector('.lleva');
+      const lleva = uno('.lleva', r.el);
+      if (!lleva) continue;
       const indices = sel.ing && queda ? ingredientesQueCoinciden(r, sel.ing) : null;
       lleva.hidden = !indices;
       if (indices) {
         // Se muestran los ingredientes de verdad; la etiqueta, solo si no hay otro.
-        const reales = indices.filter((i) => i < Number(r.el.dataset.reales));
+        const reales = indices.filter((i) => i < Number(dato(r.el, 'reales')));
         lleva.textContent = `Lleva: ${(reales.length ? reales : indices).map((i) => r.nombres[i]).join(' · ')}`;
       }
     }
 
     const padre = sel.cat.split('/')[0];
-    for (const b of document.querySelectorAll('[data-cat]')) {
-      const cat = b.dataset.cat;
+    for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-cat]')) {
+      const cat = dato(b, 'cat');
       const elegida = sel.cat === cat || (!cat.includes('/') && padre === cat);
       b.setAttribute('aria-pressed', String(elegida));
       const n = contarRama(recetas, sel, cat);
-      b.querySelector('.n').textContent = n;
+      ponerNumero(b, n);
       // Las ramas grandes nunca se apagan: tocar una vacía muestra su aviso.
       b.disabled = cat.includes('/') && n === 0 && !elegida;
     }
-    for (const fila of document.querySelectorAll('[data-padre]')) fila.hidden = fila.dataset.padre !== padre;
+    for (const fila of todos('[data-padre]')) fila.hidden = fila.dataset.padre !== padre;
 
-    for (const b of document.querySelectorAll('[data-grupo]')) {
-      const { grupo, valor } = b.dataset;
+    for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-grupo]')) {
+      const grupo = dato(b, 'grupo') as Grupo;
+      const valor = dato(b, 'valor');
       const elegido = sel[grupo].includes(valor);
       const n = contarValor(recetas, sel, grupo, valor);
       b.setAttribute('aria-pressed', String(elegido));
-      b.querySelector('.n').textContent = n;
+      ponerNumero(b, n);
       b.disabled = n === 0 && !elegido;
     }
 
-    const ramaVacia = padre && !recetas.some((r) => enRama(r, padre));
-    for (const p of document.querySelectorAll('[data-vacia]')) p.hidden = !(ramaVacia && p.dataset.vacia === padre);
-    document.getElementById('sin-resultados').hidden = quedan.size > 0 || ramaVacia || (buscando && quedanViejas.size > 0);
+    const ramaVacia = padre !== '' && !recetas.some((r) => enRama(r, padre));
+    for (const p of todos('[data-vacia]')) p.hidden = !(ramaVacia && p.dataset.vacia === padre);
+    elemento('sin-resultados', HTMLElement).hidden = quedan.size > 0 || ramaVacia || (buscando && quedanViejas.size > 0);
 
     const hayAlgo = escribirSeleccion(sel) !== '';
-    document.getElementById('cuantas').textContent = hayAlgo
+    elemento('cuantas', HTMLElement).textContent = hayAlgo
       ? `${quedan.size} de ${recetas.length} recetas`
       : `${recetas.length} recetas`;
-    document.getElementById('todas').setAttribute('aria-pressed', String(!hayAlgo));
+    elemento('todas', HTMLButtonElement).setAttribute('aria-pressed', String(!hayAlgo));
     history.replaceState(null, '', location.pathname + escribirSeleccion(sel));
   }
 
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
+    const b = e.target instanceof Element ? e.target.closest('button') : null;
     if (!b) return;
     if (b.dataset.cat !== undefined) {
       const cat = b.dataset.cat;
@@ -210,7 +218,8 @@ const transversales = [
       if (sel.cat === cat) sel.cat = cat.includes('/') ? cat.split('/')[0] : '';
       else sel.cat = cat;
     } else if (b.dataset.grupo) {
-      sel[b.dataset.grupo] = alternar(sel[b.dataset.grupo], b.dataset.valor);
+      const grupo = b.dataset.grupo as Grupo;
+      sel[grupo] = alternar(sel[grupo], dato(b, 'valor'));
     } else if (b.id === 'todas') {
       sel = vacia();
       buscar.value = '';

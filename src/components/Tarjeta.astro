@@ -1,10 +1,15 @@
 ---
 // La tarjeta de una receta en el inicio. La usan la lista y «Recetas viejas».
+import type { CollectionEntry } from 'astro:content';
 import Miniatura from './Miniatura.astro';
-import { nombreDeRama, colorDeRama } from '../lib/categorias.js';
-import { ETIQUETAS, etiquetaIngrediente } from '../lib/receta.js';
-import { normalizar } from '../lib/filtros.js';
+import { nombreDeRama, colorDeRama, type Rama } from '../lib/categorias.ts';
+import { ETIQUETAS, etiquetaIngrediente } from '../lib/receta.ts';
+import { normalizar } from '../lib/filtros.ts';
 
+interface Props {
+  receta: CollectionEntry<'recetas'>;
+  arbol: Rama[];
+}
 const { receta: r, arbol } = Astro.props;
 const base = import.meta.env.BASE_URL;
 

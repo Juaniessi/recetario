@@ -1,9 +1,9 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { leerArbol, nombreDeRama, colorDeRama } from '../lib/categorias.js';
-import { ETIQUETAS, etiquetaIngrediente, htmlIngrediente, htmlCantidad, htmlUnidadNatural, reemplazarCantidades } from '../lib/receta.js';
-import { numero, masaTotal, cantidad, unidades } from '../lib/escala.js';
+import { leerArbol, nombreDeRama, colorDeRama } from '../lib/categorias.ts';
+import { ETIQUETAS, etiquetaIngrediente, htmlIngrediente, htmlCantidad, htmlUnidadNatural, reemplazarCantidades } from '../lib/receta.ts';
+import { numero, masaTotal, cantidad, unidades } from '../lib/escala.ts';
 
 export async function getStaticPaths() {
   const recetas = await getCollection('recetas');
@@ -28,29 +28,28 @@ const cuerpo = reemplazarCantidades(entry.rendered?.html ?? '', r, entry.filePat
 const todos = r.ingredientes.flatMap((g) => g.lista);
 // Lo que se puede usar para «un ingrediente»: lo que tiene cantidad y escala.
 const pesables = todos
-  .filter((i) => i.cantidad !== undefined && i.escala)
-  .map((i) => ({ nombre: i.nombre, base: Array.isArray(i.cantidad) ? i.cantidad[0] : i.cantidad, unidad: i.unidad }));
-const huevo = todos.find((i) => i.unidad_natural && !Array.isArray(i.cantidad));
-const huevosBase = huevo && unidades(huevo.cantidad, huevo.unidad_natural.gramos);
+  .flatMap((i) => (i.cantidad !== undefined && i.escala ? [{ nombre: i.nombre, base: Array.isArray(i.cantidad) ? i.cantidad[0] : i.cantidad, unidad: i.unidad }] : []));
+const [huevo] = todos.flatMap((i) => (i.unidad_natural && typeof i.cantidad === 'number' ? [{ cantidad: i.cantidad, natural: i.unidad_natural }] : []));
+const huevosBase = huevo && unidades(huevo.cantidad, huevo.natural.gramos);
 const masa = masaTotal(r.ingredientes);
 const moldeTexto =
   r.molde && (r.molde.forma === 'redondo' ? `redondo de ${numero(r.molde.diametro)} cm` : `${numero(r.molde.ancho)} × ${numero(r.molde.largo)} cm`);
 
 // Las formas de escalar, en el orden en que conviene ofrecerlas.
-const modos = [
+const modos: string[][] = [
   r.molde && ['molde', 'Molde o fuente'],
   huevo && ['huevos', 'Huevos'],
-  pesables.length && ['ingrediente', 'Un ingrediente'],
+  pesables.length > 0 && ['ingrediente', 'Un ingrediente'],
   masa.total > 0 && ['masa', 'Masa total'],
   r.rinde && ['rinde', 'Lo que rinde'],
-  pesables.length && ['numero', 'Un número'],
-].filter(Boolean);
+  pesables.length > 0 && ['numero', 'Un número'],
+].filter((m) => m !== undefined && m !== false);
 const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionales', ...masa.fuera.map((g) => `sin «${g}»`)]
   .filter(Boolean)
   .join(', ');
 ---
 
-<Base titulo={r.titulo} color={color}>
+<Base titulo={r.titulo}>
   <button slot="barra" class="boton pantalla" type="button" id="pantalla" aria-pressed="false" hidden>Pantalla encendida: no</button>
 
   <header class={`cabeza c-${color}`}>
@@ -110,7 +109,7 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
         <h2>Escalar por…</h2>
         <div class="chips" role="tablist">
           {modos.map(([id, nombre], i) => (
-            <button class="chip" type="button" role="tab" data-modo={id} aria-selected={String(i === 0)}>{nombre}</button>
+            <button class="chip" type="button" role="tab" data-modo={id} aria-selected={i === 0 ? 'true' : 'false'}>{nombre}</button>
           ))}
         </div>
 
@@ -133,13 +132,13 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
         {huevo && (
           <div class="modo" data-panel="huevos" hidden data-base={huevo.cantidad}>
             <p class="ayuda">
-              La receta pide {numero(huevo.cantidad)} g de huevo, {huevosBase === '1' ? `1 ${huevo.unidad_natural.nombre}` : `unos ${huevosBase} ${huevo.unidad_natural.plural}`}. Elegí cuántos enteros vas a usar y no sobra medio huevo.
+              La receta pide {numero(huevo.cantidad)} g de huevo, {huevosBase === '1' ? `1 ${huevo.natural.nombre}` : `unos ${huevosBase} ${huevo.natural.plural}`}. Elegí cuántos enteros vas a usar y no sobra medio huevo.
             </p>
             <div class="fila">
               <span>Tengo</span>
               <input id="h-cant" inputmode="numeric" aria-label="Cantidad de huevos" />
-              <span>{huevo.unidad_natural.plural} de</span>
-              <input id="h-peso" inputmode="decimal" value={huevo.unidad_natural.gramos} aria-label="Gramos de cada huevo" />
+              <span>{huevo.natural.plural} de</span>
+              <input id="h-peso" inputmode="decimal" value={huevo.natural.gramos} aria-label="Gramos de cada huevo" />
               <span>g cada uno, sin cáscara</span>
             </div>
             <p class="ayuda">Más preciso: rompelos, pesalos juntos y poné ese peso en «Un ingrediente».</p>
@@ -227,95 +226,98 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
 </Base>
 
 <script>
-  import { cantidad, rinde, factorPorMolde, factorDesde, factorPorUnidades, unidades, leerNumero, numero } from '../lib/escala.js';
+  import { cantidad, rinde, factorPorMolde, factorDesde, factorPorUnidades, unidades, leerNumero, numero, type Molde } from '../lib/escala.ts';
+  import { dato, elemento, quizas, todos, uno } from '../lib/dom.ts';
 
-  const cantidades = [...document.querySelectorAll('.cant[data-base]')];
-  const naturales = [...document.querySelectorAll('.natural')];
+  const cantidades = todos('.cant[data-base]');
+  const naturales = todos('.natural');
   const salida = document.getElementById('factor');
   const CAMPOS = ['x-libre', 'x-rinde', 'd-cant', 'm-ancho', 'm-largo', 'h-cant', 't-cant'];
   let actual = 1;
   // El peso de tus huevos se recuerda entre recetas, en este navegador.
-  let pesoHuevo = null;
+  let pesoHuevo: number | null = null;
   try {
     pesoHuevo = leerNumero(localStorage.getItem('peso-huevo') ?? '');
   } catch {}
 
   function contarUnidades() {
     for (const el of naturales) {
-      const n = unidades(Number(el.dataset.base) * actual, pesoHuevo ?? Number(el.dataset.gramos));
+      const n = unidades(Number(dato(el, 'base')) * actual, pesoHuevo ?? Number(dato(el, 'gramos')));
       el.textContent = `≈ ${n} ${n === '1' ? el.dataset.nombre : el.dataset.plural}`;
     }
   }
 
-  function aplicar(factor, origen) {
+  // «origen» es el campo o botón que se tocó; null al abrir la página.
+  function aplicar(factor: number, origen: HTMLElement | null) {
     actual = factor;
     for (const el of cantidades) {
-      const base = el.dataset.base.split(',').map(Number);
-      const unidad = el.dataset.unidad;
+      const [desde, hasta] = dato(el, 'base').split(',').map(Number);
+      const unidad = dato(el, 'unidad');
       el.textContent = el.hasAttribute('data-entero')
-        ? `${rinde(base[0], factor)} ${unidad}`
-        : cantidad(base.length > 1 ? base : base[0], factor, unidad);
+        ? `${rinde(desde, factor)} ${unidad}`
+        : cantidad(hasta === undefined ? desde : [desde, hasta], factor, unidad);
     }
     contarUnidades();
     if (salida) salida.textContent = `×${numero(Math.round(factor * 100) / 100)}`;
-    for (const b of document.querySelectorAll('[data-x]')) b.setAttribute('aria-pressed', String(Number(b.dataset.x) === factor));
+    for (const b of todos('[data-x]')) b.setAttribute('aria-pressed', String(Number(b.dataset.x) === factor));
     // Los otros campos se vacían para que no muestren algo que ya no vale.
-    const grupo = origen?.closest?.('.modo');
+    const grupo = origen?.closest('.modo');
     for (const id of CAMPOS) {
-      const campo = document.getElementById(id);
+      const campo = quizas(id, HTMLInputElement);
       if (campo && campo.closest('.modo') !== grupo) campo.value = '';
     }
     history.replaceState(null, '', factor === 1 ? location.pathname + location.search : `#x=${Math.round(factor * 10000) / 10000}`);
   }
 
   // Pestañas de las formas de escalar.
-  document.querySelectorAll('[data-modo]').forEach((b) =>
+  todos('[data-modo]').forEach((b) =>
     b.addEventListener('click', () => {
-      document.querySelectorAll('[data-modo]').forEach((o) => o.setAttribute('aria-selected', String(o === b)));
-      document.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.modo));
-      document.querySelector(`[data-panel="${b.dataset.modo}"] input`)?.focus();
+      todos('[data-modo]').forEach((o) => o.setAttribute('aria-selected', String(o === b)));
+      todos('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.modo));
+      uno(`[data-panel="${b.dataset.modo}"] input`)?.focus();
     }),
   );
 
-  document.querySelectorAll('[data-x]').forEach((b) => b.addEventListener('click', () => aplicar(Number(b.dataset.x), b)));
+  todos('[data-x]').forEach((b) => b.addEventListener('click', () => aplicar(Number(b.dataset.x), b)));
 
-  document.getElementById('x-libre')?.addEventListener('input', (e) => {
-    const f = leerNumero(e.target.value);
-    if (f) aplicar(f, e.target);
+  const xLibre = quizas('x-libre', HTMLInputElement);
+  xLibre?.addEventListener('input', () => {
+    const f = leerNumero(xLibre.value);
+    if (f) aplicar(f, xLibre);
   });
 
-  const xRinde = document.getElementById('x-rinde');
+  const xRinde = quizas('x-rinde', HTMLInputElement);
   xRinde?.addEventListener('input', () => {
     const quiero = leerNumero(xRinde.value);
     if (quiero) aplicar(quiero / Number(xRinde.dataset.base), xRinde);
   });
 
-  const panelMolde = document.querySelector('[data-panel="molde"]');
+  const panelMolde = uno('[data-panel="molde"]');
   if (panelMolde) {
-    const recetaMolde = JSON.parse(panelMolde.dataset.molde);
-    const forma = document.getElementById('m-forma');
-    const ancho = document.getElementById('m-ancho');
-    const largo = document.getElementById('m-largo');
-    const porMolde = (e) => {
+    const recetaMolde: Molde = JSON.parse(dato(panelMolde, 'molde'));
+    const forma = elemento('m-forma', HTMLSelectElement);
+    const ancho = elemento('m-ancho', HTMLInputElement);
+    const largo = elemento('m-largo', HTMLInputElement);
+    const porMolde = () => {
       const redondo = forma.value === 'redondo';
-      panelMolde.querySelectorAll('.m-rect').forEach((el) => (el.hidden = redondo));
+      todos('.m-rect', panelMolde).forEach((el) => (el.hidden = redondo));
       ancho.placeholder = redondo ? 'diámetro' : 'ancho';
       const a = leerNumero(ancho.value);
       const l = leerNumero(largo.value);
-      if (redondo && a) aplicar(factorPorMolde(recetaMolde, { forma: 'redondo', diametro: a }), e.target);
-      if (!redondo && a && l) aplicar(factorPorMolde(recetaMolde, { forma: 'rectangular', ancho: a, largo: l }), e.target);
+      if (redondo && a) aplicar(factorPorMolde(recetaMolde, { forma: 'redondo', diametro: a }), ancho);
+      if (!redondo && a && l) aplicar(factorPorMolde(recetaMolde, { forma: 'rectangular', ancho: a, largo: l }), ancho);
     };
     forma.addEventListener('change', porMolde);
     ancho.addEventListener('input', porMolde);
     largo.addEventListener('input', porMolde);
   }
 
-  const panelHuevos = document.querySelector('[data-panel="huevos"]');
+  const panelHuevos = uno('[data-panel="huevos"]');
   if (panelHuevos) {
-    const hCant = document.getElementById('h-cant');
-    const hPeso = document.getElementById('h-peso');
+    const hCant = elemento('h-cant', HTMLInputElement);
+    const hPeso = elemento('h-peso', HTMLInputElement);
     if (pesoHuevo) hPeso.value = String(pesoHuevo).replace('.', ',');
-    const porHuevos = (e) => {
+    const porHuevos = () => {
       const n = leerNumero(hCant.value);
       const peso = leerNumero(hPeso.value);
       if (peso) {
@@ -325,40 +327,41 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
           localStorage.setItem('peso-huevo', String(peso));
         } catch {}
       }
-      if (n && peso) aplicar(factorPorUnidades(Number(panelHuevos.dataset.base), n, peso), e.target);
+      if (n && peso) aplicar(factorPorUnidades(Number(dato(panelHuevos, 'base')), n, peso), hCant);
     };
     hCant.addEventListener('input', porHuevos);
     hPeso.addEventListener('input', porHuevos);
   }
 
-  const dCant = document.getElementById('d-cant');
-  const dIng = document.getElementById('d-ing');
+  const dCant = quizas('d-cant', HTMLInputElement);
+  const dIng = quizas('d-ing', HTMLSelectElement);
   const desde = () => {
-    document.getElementById('d-unidad').textContent = dIng.selectedOptions[0].dataset.unidad;
+    if (!dCant || !dIng) return;
+    elemento('d-unidad', HTMLElement).textContent = dato(dIng.selectedOptions[0], 'unidad');
     const quiero = leerNumero(dCant.value);
     if (quiero) aplicar(factorDesde(Number(dIng.value), quiero), dCant);
   };
   dCant?.addEventListener('input', desde);
   dIng?.addEventListener('change', desde);
 
-  const panelMasa = document.querySelector('[data-panel="masa"]');
-  const tCant = document.getElementById('t-cant');
+  const panelMasa = uno('[data-panel="masa"]');
+  const tCant = quizas('t-cant', HTMLInputElement);
   tCant?.addEventListener('input', () => {
     const quiero = leerNumero(tCant.value);
-    if (quiero) aplicar(quiero / Number(panelMasa.dataset.base), tCant);
+    if (quiero && panelMasa) aplicar(quiero / Number(dato(panelMasa, 'base')), tCant);
   });
 
   const inicial = leerNumero(new URLSearchParams(location.hash.slice(1)).get('x') ?? '');
   if (inicial && cantidades.length) aplicar(inicial, null);
   else {
-    document.querySelector('[data-x="1"]')?.setAttribute('aria-pressed', 'true');
+    uno('[data-x="1"]')?.setAttribute('aria-pressed', 'true');
     contarUnidades();
   }
 
   // Pantalla encendida mientras se cocina (Chrome Android, Safari iOS 16.4+).
-  const boton = document.getElementById('pantalla');
+  const boton = elemento('pantalla', HTMLButtonElement);
   if ('wakeLock' in navigator) {
-    let bloqueo = null;
+    let bloqueo: WakeLockSentinel | null = null;
     let quiere = false;
     const mostrar = () => {
       boton.setAttribute('aria-pressed', String(!!bloqueo));

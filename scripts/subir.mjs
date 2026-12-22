@@ -29,6 +29,11 @@ const conMensaje = process.argv.includes('--mensaje');
 const mensajeDado = conMensaje ? (process.argv[process.argv.indexOf('--mensaje') + 1] ?? '').trim() : '';
 
 // Corre un comando en la carpeta del recetario. «ver» muestra la salida en pantalla.
+/**
+ * @param {string} cmd
+ * @param {string[]} args
+ * @param {{ ver?: boolean, entrada?: string }} [opciones]
+ */
 function correr(cmd, args, { ver = false, entrada } = {}) {
   const r = spawnSync(cmd, args, {
     cwd: RAIZ,
@@ -40,23 +45,29 @@ function correr(cmd, args, { ver = false, entrada } = {}) {
   return { ok: r.status === 0, salida: (r.stdout ?? '') + (r.stderr ?? '') };
 }
 
+/** @param {string[]} args */
 const git = (...args) => correr('git', args);
+/** @param {string} t */
 const titulo = (t) => console.log(`\n=== ${t} ===\n`);
 
+/** @param {string} mensaje @returns {never} */
 function salir(mensaje) {
   console.log(`\n${mensaje}`);
   process.exit(1);
 }
 
 // Qué significa cada letra de «git status --short».
+/** @param {string} linea */
 function explicar(linea) {
   const estado = linea.slice(0, 2).trim();
   const archivo = linea.slice(3).replace(/^"|"$/g, '');
+  /** @type {Record<string, string>} */
   const nombres = { '??': 'nuevo', A: 'nuevo', M: 'cambiado', D: 'borrado', R: 'renombrado' };
   const que = nombres[estado] ?? nombres[estado[0]] ?? estado;
   return `  ${que.padEnd(11)} ${archivo}`;
 }
 
+/** @param {string} sha */
 async function esperarPublicacion(sha) {
   // La Action del repo es pública: se puede consultar sin autorización.
   const url = `https://api.github.com/repos/${REPO}/actions/runs?head_sha=${sha}&per_page=1`;
@@ -91,15 +102,11 @@ if (conMensaje && (!mensajeDado || mensajeDado.startsWith('--'))) {
 // 25/11. Se pone cada vez porque .git/config no viaja con el repo a otra PC.
 git('config', '--local', 'credential.credentialStore', 'none');
 
-// En una PC nueva git no sabe a nombre de quién guardar el cambio, y el commit falla.
-if (!git('config', 'user.email').salida.trim()) {
-  salir(
-    'Falta decirle a git quién sos (se hace una sola vez en cada PC). Escribí en esta terminal:\n' +
-      '  git config --global user.name "Juan"\n' +
-      '  git config --global user.email "el-mail-de-tu-cuenta-de-github"\n' +
-      'y volvé a abrir el script.',
-  );
-}
+// A nombre de quién queda cada cambio. El repo es público y el mail del commit se
+// ve: va el mail privado que da GitHub, que igual lo reconoce como de Juan
+// (22/12/2026). Se pone en este repo, no en toda la PC, y sirve en una PC nueva.
+git('config', '--local', 'user.name', 'Juan');
+git('config', '--local', 'user.email', '67612517+Juaniessi@users.noreply.github.com');
 
 // Si se subió algo desde otra PC (o desde la web de GitHub), primero se trae.
 // El repo es público: traer no pide autorización.
@@ -140,6 +147,8 @@ if (!build.ok) {
   const util = lineas.slice(desde, hasta === -1 ? desde + 15 : hasta).filter((l) => l.trim()).join('\n');
   salir(`${util}\n\nHay un error en una receta (arriba dice cuál). No se subió nada.`);
 }
+const tipos = correr('npm', ['run', 'tipos', '--silent']);
+if (!tipos.ok) salir(`${tipos.salida}\nHay un error en el código del sitio (no en una receta). No se subió nada.`);
 console.log('Todo bien: compila sin errores.');
 
 if (prueba) {
