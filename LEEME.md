@@ -26,6 +26,8 @@ No hay backend ni base de datos: el escalado y los filtros corren en el navegado
 | `src/lib/escala.js` | Cuentas del escalado: factor, redondeo, molde, desde un ingrediente |
 | `src/lib/filtros.js` | Cuentas de los filtros del inicio |
 | `src/lib/receta.js` | Reemplaza `{id}` en los pasos por la cantidad escalable; un `{id}` inexistente corta la compilación |
+| `src/components/Miniatura.astro` | La imagen de la tarjeta: `src/fotos/<receta>.jpg` si hay, si no `src/dibujos/<receta>.svg`, si no el genérico |
+| `scripts/foto.mjs` | Prepara una foto propia: la achica y le saca la ubicación |
 | `src/pages/index.astro` | Inicio: árbol, botones transversales, buscador, tarjetas |
 | `src/pages/[id].astro` | Página de receta: escalado, ingredientes con tilde, pantalla encendida |
 

@@ -1,0 +1,19 @@
+---
+// La imagen de cada tarjeta. Se busca por el nombre del archivo de la receta:
+//   1. src/fotos/<receta>.jpg (o .jpeg, .png, .webp): una foto propia.
+//   2. src/dibujos/<receta>.svg: el dibujo.
+//   3. src/dibujos/_generico.svg: si no hay ninguno de los dos.
+import { Image } from 'astro:assets';
+
+const { id } = Astro.props;
+const fotos = import.meta.glob('../fotos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true, import: 'default' });
+const dibujos = import.meta.glob('../dibujos/*.svg', { eager: true, query: '?raw', import: 'default' });
+
+const nombreDe = (ruta) => ruta.split('/').pop().replace(/\.[^.]+$/, '');
+const foto = Object.entries(fotos).find(([ruta]) => nombreDe(ruta) === id)?.[1];
+const dibujo = dibujos[`../dibujos/${id}.svg`] ?? dibujos['../dibujos/_generico.svg'];
+---
+
+<span class="mini" aria-hidden="true">
+  {foto ? <Image src={foto} alt="" width={144} height={144} fit="cover" loading="lazy" /> : <Fragment set:html={dibujo} />}
+</span>

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Miniatura from '../components/Miniatura.astro';
 import { leerArbol, nombreDeRama, colorDeRama } from '../lib/categorias.js';
 import { ETIQUETAS, etiquetaIngrediente } from '../lib/receta.js';
 import { normalizar } from '../lib/filtros.js';
@@ -126,10 +127,13 @@ const textoDe = (r) =>
         data-texto={textoDe(r)}
       >
         <a href={`${base}${r.id}/`}>
-          <span class="t">{r.data.titulo}</span>
-          {r.data.estado !== 'final' && <span class="estado">{ETIQUETAS.estado[r.data.estado]}</span>}
-          <span class="r" style="display:block">{r.data.categorias.map((c) => nombreDeRama(c, arbol)).join(' · ')}</span>
-          <span class="lleva" hidden></span>
+          <Miniatura id={r.id} />
+          <span class="texto">
+            <span class="t">{r.data.titulo}</span>
+            {r.data.estado !== 'final' && <span class="estado">{ETIQUETAS.estado[r.data.estado]}</span>}
+            <span class="r" style="display:block">{r.data.categorias.map((c) => nombreDeRama(c, arbol)).join(' · ')}</span>
+            <span class="lleva" hidden></span>
+          </span>
         </a>
       </li>
     ))}

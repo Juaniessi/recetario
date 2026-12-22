@@ -54,6 +54,14 @@ Qué leer, según lo que haya que hacer:
    conversiones de tazas o cucharadas a gramos, cantidades estimadas porque la
    fuente no las da, en qué ramas va, qué cambia de la original.
 3. **Escribir el `.md`.** Nuevas recetas sin probar van con `estado: en-prueba`.
+   - **Con su dibujo**: `src/dibujos/<archivo-sin-.md>.svg`, para la tarjeta del
+     inicio (pedido de Juan, 22/12/2026). Mismo estilo que los otros: `viewBox="0 0
+     64 64"`, contorno `#4a3328` de 2, colores planos, sin fondo, y algo que
+     distinga la receta de las parecidas (el brownie de manteca dorada lleva la
+     manteca arriba). Sin dibujo sale uno genérico.
+   - **Si Juan pasa una foto suya**: `node scripts/foto.mjs "<foto>" <receta>`. La
+     achica, le saca la ubicación y reemplaza al dibujo. Nunca fotos de los videos:
+     son de sus autores y el repo es público.
 4. **Verificar**: `npm run build` (si una receta está mal, dice cuál y qué
    campo), y mirarla en la vista previa: `preview_start` con el nombre
    `recetario` (está en `.claude/launch.json` de este repo), página
