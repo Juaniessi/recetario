@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { panadero, pct, textos as textosReales, type Panadero, type Parte } from './panadero.ts';
+import { aPorcentaje, dePorcentaje, repartirHarina, panadero, pct, textos as textosReales, type Panadero, type Parte } from './panadero.ts';
 
 // El espacio de «60 %» no se corta entre renglones: acá se compara como espacio común.
 const textos = (p: Panadero) => JSON.parse(JSON.stringify(textosReales(p)).replaceAll("\u00a0", " "));
@@ -57,4 +57,19 @@ test('agua y miel juntas, y un rango se marca como aproximado', () => {
 
 test('sin harina no hay porcentaje panadero', () => {
   assert.equal(panadero([{ orden: 0, peso: 100, es: 'agua' }]), null);
+});
+
+test('del peso al % y de vuelta', () => {
+  assert.equal(aPorcentaje(180, 500), 36);
+  assert.deepEqual(aPorcentaje([80, 110], 500), [16, 22]);
+  assert.equal(dePorcentaje(33, 350), 115.5);
+  assert.equal(aPorcentaje(115.5, 350), 33);
+  assert.equal(dePorcentaje(60, 500, 1.03), 291.3);
+  assert.equal(aPorcentaje(291.3, 500, 1.03), 60);
+  assert.equal(dePorcentaje(0.25, 350), 0.88);
+});
+
+test('las harinas suman 100 y el total no cambia', () => {
+  assert.deepEqual(repartirHarina([150, 350], 0, 40), [200, 300]);
+  assert.deepEqual(repartirHarina([100, 100, 300], 2, 50), [125, 125, 250]);
 });

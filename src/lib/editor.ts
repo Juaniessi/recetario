@@ -5,11 +5,11 @@ import {
   conUnidad, escribirCantidad, esCantidad, esDeIngredientes, esRenglon, faltantes, huella, idNuevo, LARGO, LARGO_LINK, leerCantidad,
   linkDeCorreccion, revisarCorreccion, type Cambio, type IngredienteNuevo, type Orden,
 } from './correccion.ts';
-import type { Liquido } from './densidad.ts';
+import { GRAMOS_POR_ML, type Liquido } from './densidad.ts';
 import { dato, elemento, todos, uno } from './dom.ts';
 import type { Cantidad } from './escala.ts';
 import { ponerError, quitarError } from './globo.ts';
-import type { EnLaMasa } from './panadero.ts';
+import { aPorcentaje, dePorcentaje, panadero, pct, repartirHarina, textos, type EnLaMasa, type Panadero } from './panadero.ts';
 import { escribirRenglon, leerRenglon, soloTexto, type Trozo } from './renglon.ts';
 
 interface Globito {
@@ -155,6 +155,7 @@ function mostrarPreguntas(fila: HTMLElement) {
   };
   ver('input[data-campo="cantidad"]', unidad !== 'nada');
   ver('[data-campo="texto"]', unidad === 'nada');
+  ver('.ed-porc', unidad !== 'nada' && !!fila.closest('[data-con-porc]'));
   ver('[data-ver="liquido"]', unidad === 'ml');
   ver('[data-ver="masa"]', unidad !== 'nada' && !!fila.closest('[data-en-la-masa]'));
 }
@@ -177,6 +178,7 @@ function filaNueva(lista: HTMLElement, x: Crudo): HTMLElement {
     });
   }
   if (esIngrediente(fila)) {
+    for (const p of porcentajes(fila)) prepararPorcentaje(p);
     elegir(fila, 'unidad', x.unidad || 'g');
     elegir(fila, 'liquido', x.liquido ?? '');
     elegir(fila, 'masa', x.masa ?? '');
@@ -197,6 +199,105 @@ function filaNueva(lista: HTMLElement, x: Crudo): HTMLElement {
   }
   prepararFila(fila);
   return fila;
+}
+
+// --- El % sobre la harina, en las masas: el mismo peso, dicho de otra forma ---
+const porcentajes = (en: HTMLElement) => todos('input[data-porc]', en).filter((x): x is HTMLInputElement => x instanceof HTMLInputElement);
+interface EnMasa {
+  porc: HTMLInputElement;
+  peso: HTMLInputElement;
+  cantidad: Cantidad | null;
+  gramos: number; // lo que pesa cada unidad
+  es?: EnLaMasa;
+}
+function enMasa(porc: HTMLInputElement): EnMasa | null {
+  const peso = uno('input:not([data-porc])', porc.closest<HTMLElement>('.ed-peso, .ed-medida') ?? form);
+  const fila = porc.closest<HTMLElement>('.ed-fila');
+  if (!(peso instanceof HTMLInputElement) || !fila) return null;
+  if (peso.dataset.en) return { porc, peso, cantidad: cambios.get(peso.dataset.en) as Cantidad ?? original(peso), gramos: Number(porc.dataset.gramos), es: porc.dataset.es as EnLaMasa | undefined };
+  const i = leerNuevo(fila);
+  return { porc, peso, cantidad: i.cantidad ?? null, gramos: i.liquido ? GRAMOS_POR_ML[i.liquido] : 1, es: i.en_la_masa };
+}
+const deLaMasa = () => porcentajes(form).filter((p) => sigue(p) && !p.closest('.ed-porc[hidden]')).flatMap((p) => enMasa(p) ?? []);
+const medio = (c: Cantidad) => (Array.isArray(c) ? (c[0] + c[1]) / 2 : c);
+const pesa = (x: EnMasa) => (x.cantidad === null ? 0 : medio(x.cantidad) * x.gramos);
+const cuentas = (xs: EnMasa[]): Panadero | null => panadero(xs.map((x, orden) => ({ orden, peso: pesa(x), es: x.es, rango: Array.isArray(x.cantidad) })));
+const harinas = (xs: EnMasa[]) => xs.filter((x) => x.es === 'harina' && pesa(x));
+
+function pintarPorcentajes() {
+  const todas = deLaMasa();
+  const p = cuentas(todas);
+  const unaSola = harinas(todas).length === 1;
+  for (const x of todas) {
+    // Con una sola harina es siempre 100 %: no hay nada para cambiar.
+    x.porc.readOnly = !p || (unaSola && x.es === 'harina');
+    if (x.porc === document.activeElement || x.porc.hasAttribute('aria-invalid')) continue;
+    const v = p && x.cantidad !== null ? aPorcentaje(x.cantidad, p.harina, x.gramos) : null;
+    // Un rango ya es aproximado: «28 a 38», que entra en el celular.
+    x.porc.value = v === null ? '' : escribirCantidad(Array.isArray(v) && v[0] >= 10 ? [Math.round(v[0]), Math.round(v[1])] : v);
+  }
+  elemento('c-hidratacion', HTMLElement).textContent = p?.hidratacion ? `Hidratación ${textos(p).hidratacion}` : '';
+}
+function ponerPeso(peso: HTMLInputElement, valor: string | Cantidad) {
+  escribir(peso, valor);
+  peso.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function prepararPorcentaje(porc: HTMLInputElement) {
+  // Mientras se escribe se parte siempre de lo que había al entrar: «40» pasa por «4».
+  let antes: { x: EnMasa; texto: string }[] = [];
+  let escrito = false; // entrar y salir sin escribir no cambia nada
+  const volver = () => {
+    for (const a of antes) if (a.x.peso.value !== a.texto) ponerPeso(a.x.peso, a.texto);
+  };
+  // Devuelve qué está mal, o null si se pudo.
+  const aplicar = (): string | null => {
+    const yo = antes.find((a) => a.x.porc === porc)?.x;
+    const p = cuentas(antes.map((a) => a.x));
+    const v = leerCantidad(porc.value.replace('%', ''));
+    if (!yo || !p) return null;
+    if (v === null) return 'Poné solo el número: 60, 2,5 o 15 a 20.';
+    if (yo.es === 'harina') {
+      const todas = harinas(antes.map((a) => a.x));
+      if (todas.includes(yo)) {
+        if (Array.isArray(v) || v >= 100) return 'Entre todas las harinas suman 100 %: poné un número menor.';
+        repartirHarina(todas.map(pesa), todas.indexOf(yo), v).forEach((peso, i) => ponerPeso(todas[i].peso, peso));
+        return null;
+      }
+      if (Array.isArray(v)) return 'Poné un solo número.';
+    }
+    // Si vuelve al % que tenía la receta, vuelve al peso exacto de la receta.
+    const deLaReceta = yo.peso.dataset.en ? (original(yo.peso) as Cantidad) : null;
+    const igual = deLaReceta !== null && String(aPorcentaje(deLaReceta, p.harina, yo.gramos)) === String(v);
+    ponerPeso(yo.peso, igual ? deLaReceta : dePorcentaje(v, p.harina, yo.gramos));
+    return null;
+  };
+  porc.addEventListener('focus', () => {
+    if (porc.readOnly) return;
+    escrito = false;
+    if (!porc.hasAttribute('aria-invalid')) antes = deLaMasa().map((x) => ({ x, texto: x.peso.value }));
+    porc.select();
+  });
+  porc.addEventListener('input', () => {
+    escrito = true;
+    quitarError(porc);
+    if (aplicar()) volver();
+  });
+  porc.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    porc.blur();
+  });
+  porc.addEventListener('blur', () => {
+    const vacio = !porc.value.trim() && !antes.find((a) => a.x.porc === porc)?.texto;
+    const mensaje = escrito && !vacio ? aplicar() : null;
+    if (!mensaje) return pintarPorcentajes();
+    mostrarProblema(porc, { mensaje, arreglos: [['Dejarlo como estaba', () => {
+      quitarError(porc);
+      volver();
+      pintarPorcentajes();
+      contar();
+    }]] }, false);
+  });
 }
 
 // --- Ordenar, sacar y volver a poner ---
@@ -286,11 +387,26 @@ const cambiosVigentes = () => [...cambios].filter(([en]) => {
   const c = campoDe(en);
   return c && sigue(c);
 });
+// « (60 %)», antes y ahora, para el repaso. Vacío si no va en la masa.
+function porcentajesDe(peso: HTMLElement | null): [string, string] {
+  const decir = (xs: EnMasa[]) => {
+    const i = xs.findIndex((x) => x.peso === peso);
+    const v = cuentas(xs)?.porOrden.get(i);
+    return v === undefined ? '' : ` (${pct(v).replace(' ', '\u00a0')})`;
+  };
+  const deLaReceta = porcentajes(form).flatMap((p) => enMasa(p) ?? []).filter((x) => x.peso.dataset.en);
+  return [decir(deLaReceta.map((x) => ({ ...x, cantidad: original(x.peso) as Cantidad }))), decir(deLaMasa())];
+}
+// En el repaso va el número tal como se guarda, sin el redondeo de la receta.
+const exacta = (v: string | Cantidad, unidad?: string) => (typeof v === 'string' ? v : `${escribirCantidad(v)} ${unidad ?? ''}`.trim());
 function contarCambio(en: string, va: string | Cantidad): string {
   const c = campoDe(en);
   if (!c) return en;
   const nombre = dato(c, 'nombre');
-  if (esCantidad(en)) return conPunto(`${nombre}: ${conUnidad(original(c), c.dataset.unidad)} → ${conUnidad(va, c.dataset.unidad)}`);
+  if (esCantidad(en)) {
+    const [antes, ahora] = porcentajesDe(c);
+    return conPunto(`${nombre}: ${exacta(original(c), c.dataset.unidad)}${antes} → ${exacta(va, c.dataset.unidad)}${ahora}`);
+  }
   return `${nombre}: ${esRenglon(en) ? plano(String(va)) : String(va)}`;
 }
 const plano = (md: string) => soloTexto(leerRenglon(escribirRenglon(leerRenglon(md))), textoDeGlobito);
@@ -308,7 +424,7 @@ function contarLista(lista: HTMLElement): string[] {
     ...nuevas.map((f) => {
       if (!deIngredientes) return `Se agrega ${dato(lista, 'que')}: ${primerTexto(f)}`;
       const i = leerNuevo(f);
-      return conPunto(`Se agrega: ${i.nombre}, ${i.cantidad ? conUnidad(i.cantidad, i.unidad) : i.texto}`);
+      return conPunto(`Se agrega: ${i.nombre}, ${i.cantidad ? exacta(i.cantidad, i.unidad) + porcentajesDe(deFila(f, 'cantidad'))[1] : i.texto}`);
     }),
     ...(enOrden(orden) ? [] : [movida ? `Cambia de lugar: ${deIngredientes ? nombreDeFila(movida) : primerTexto(movida)}` : `Cambia el orden: ${dato(lista, 'seccion')}`]),
   ];
@@ -367,6 +483,7 @@ function contar() {
 }
 function alCambiar() {
   numerar();
+  pintarPorcentajes();
   guardarBorrador();
   contar();
 }
@@ -651,6 +768,7 @@ function pintarRepaso() {
 }
 
 for (const c of campos) preparar(c, () => anotar(c));
+for (const p of porcentajes(form)) prepararPorcentaje(p);
 for (const l of listas) {
   for (const f of filasDe(l)) prepararFila(f);
   l.nextElementSibling?.addEventListener('click', () => {
@@ -669,6 +787,8 @@ form.addEventListener('submit', (e) => {
     const mal = controlarNueva(f);
     if (mal) return mal.scrollIntoView({ block: 'center' });
   }
+  const porcMal = porcentajes(form).find((p) => p.hasAttribute('aria-invalid') && sigue(p));
+  if (porcMal) return porcMal.scrollIntoView({ block: 'center' });
   contar();
   if (guardar.disabled) return;
   pintarRepaso();
@@ -694,4 +814,5 @@ elemento('c-listo', HTMLButtonElement).addEventListener('click', () => {
 llenar();
 leerBorrador();
 numerar();
+pintarPorcentajes();
 contar();

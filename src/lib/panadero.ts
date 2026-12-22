@@ -1,6 +1,6 @@
 // Porcentaje panadero: cuánto es cada ingrediente sobre el total de harina, y la
 // hidratación de la masa. Sin DOM: lo usan la página al compilar y el navegador.
-import { numero } from './escala.ts';
+import { numero, type Cantidad } from './escala.ts';
 
 // Qué es cada cosa en la masa. «agua»: cuánta agua trae, en % de su peso (valores
 // habituales, aproximados). «liquido»: si se cuenta entero entre los líquidos.
@@ -59,9 +59,23 @@ export function panadero(partes: Parte[]): Panadero | null {
 }
 
 // 60 -> "60 %" · 31.32 -> "31,3 %" · 3.75 -> "3,75 %" · 0.25 -> "0,25 %"
-export function pct(v: number): string {
-  const decimales = v < 10 ? 100 : 10;
-  return `${numero(Math.round(v * decimales) / decimales)} %`;
+const conDecimales = (v: number) => Math.round(v * (v < 10 ? 100 : 10)) / (v < 10 ? 100 : 10);
+export const pct = (v: number): string => `${numero(conDecimales(v))} %`;
+
+const cadaUno = (c: Cantidad, f: (v: number) => number): Cantidad => (Array.isArray(c) ? [f(c[0]), f(c[1])] : f(c));
+
+// El % de una cantidad sobre la harina, y la cantidad que da un %. `gramos`: cuánto pesa
+// cada unidad (1 en gramos; en ml, la densidad). Con esos decimales, 33 % de 350 g da
+// 115,5 g y vuelve a dar 33 %.
+export const aPorcentaje = (c: Cantidad, harina: number, gramos = 1): Cantidad => cadaUno(c, (v) => conDecimales(((v * gramos) / harina) * 100));
+export const dePorcentaje = (p: Cantidad, harina: number, gramos = 1): Cantidad => cadaUno(p, (v) => conDecimales((v * harina) / 100 / gramos));
+
+// Las harinas suman siempre 100 %: si una pasa a `p`, las otras se reparten el resto en la
+// proporción que tenían, y el total de harina no cambia.
+export function repartirHarina(pesos: number[], cual: number, p: number): number[] {
+  const total = pesos.reduce((a, b) => a + b, 0);
+  const otras = total - pesos[cual];
+  return pesos.map((v, i) => conDecimales(i === cual ? (total * p) / 100 : (v / otras) * total * (1 - p / 100)));
 }
 
 const unDecimal = (v: number) => `${numero(Math.round(v * 10) / 10)} %`;

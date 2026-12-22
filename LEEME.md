@@ -173,7 +173,11 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
   escriben a mano: se meten con el botón «＋ Cantidad» y, si se borra uno, pregunta. Si se saca un
   ingrediente que un paso nombra, no deja guardar hasta corregir ese paso. Los pasos se numeran
   solos, también cuando siguen la cuenta después de un subtítulo. Se ordena dentro de cada lista,
-  y ninguna puede quedar vacía. Cada cambio lleva la huella de lo que había: si la receta cambió en el medio, se
+  y ninguna puede quedar vacía. En las masas, al lado del peso está el % sobre el total de
+  harina y se puede escribir en cualquiera de los dos (Juan, 22/12/2026); la hidratación se ve
+  siempre en la barra de abajo. Cambiar el % acomoda el peso de ese ingrediente. Las harinas
+  suman 100 %: si cambia una, las otras se reparten el resto y el total queda igual. En el archivo
+  se guarda siempre el peso. Cada cambio lleva la huella de lo que había: si la receta cambió en el medio, se
   rechaza y no se pisa nada. Lo corregido queda en el navegador hasta que se manda. No se
   tocan desde ahí las categorías, el molde, la fuente ni las tablas.
 
@@ -183,7 +187,8 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
   Hecho: seguridad, TypeScript, «Anotar una prueba» (probada por Juan en su celular el
   22/12), el % por ingrediente, «Cómo está esta receta» (probada por él el 22/12),
   «Corregir esta receta» (cantidades y textos, probada por él el 22/12) y su segunda etapa:
-  ordenar, agregar y sacar. Falta que Juan pruebe esta última en el celular. No hace falta cargar
+  ordenar, agregar y sacar. Arrastrar lo probó Juan el 22/12; falta que pruebe
+  agregar, sacar y escribir en %. No hace falta cargar
   recetas nuevas desde ahí: Juan pasa el reel y Claude la escribe.
 - **Ajuste del repo que hace Juan**: Settings → General → Features → Issues →
   «Creation allowed by: Collaborators only», para que nadie más pueda crear issues.

@@ -5,7 +5,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { partes, type Item, type Lista, type Renglon } from '../lib/cuerpo.ts';
 import { GRAMOS_POR_ML } from '../lib/densidad.ts';
-import type { Cantidad } from '../lib/escala.ts';
+import { pesoEnMasa, type Cantidad } from '../lib/escala.ts';
 import { EN_LA_MASA } from '../lib/panadero.ts';
 import { etiquetaIngrediente } from '../lib/receta.ts';
 
@@ -28,6 +28,8 @@ if (r.rinde) globitos.rinde = { en: '', nombre: 'Lo que rinde', unidad: r.rinde.
 const nombreDe = (l: Lista, i: number) => (l.tipo === 'pasos' ? `Paso ${l.primero + i}` : l.seccion);
 const queEs = (l: Lista) => (l.tipo === 'pasos' ? 'un paso' : l.seccion === 'Registro de pruebas' ? 'una prueba' : /^Notas/.test(l.seccion) ? 'una nota' : 'un renglón');
 const liquidos = Object.keys(GRAMOS_POR_ML).map((id) => ({ id, nombre: etiquetaIngrediente(id).replace('Pure', 'Puré').replace('limon', 'limón') }));
+// El % sobre la harina se muestra en las mismas recetas que en la página.
+const conHarina = r.ingredientes.some((g) => g.lista.some((i) => i.en_la_masa === 'harina' && pesoEnMasa(g, i)));
 const enMasa = Object.entries(EN_LA_MASA).map(([id, m]) => ({ id, nombre: etiquetaIngrediente(m.nombre) }));
 ---
 
@@ -37,6 +39,7 @@ const enMasa = Object.entries(EN_LA_MASA).map(([id, m]) => ({ id, nombre: etique
   <form id="c-form" novalidate hidden>
     <h2>Corregir la receta</h2>
     <p class="ayuda">Tocá una cantidad o un texto y escribí. Para ordenar, arrastrá de <b>⠿</b>. Las cantidades son las de la receta, sin escalar, y los globitos de los pasos cambian solos.</p>
+    {conHarina && <p class="ayuda">El <b>%</b> es sobre el total de harina. Si lo cambiás, se acomoda el peso; y si cambiás el peso, se acomoda el %.</p>}
 
     <div class="editable titulo" data-en="titulo" data-valor={r.titulo} data-nombre="Título"></div>
 
@@ -58,7 +61,7 @@ const enMasa = Object.entries(EN_LA_MASA).map(([id, m]) => ({ id, nombre: etique
     {r.ingredientes.map((g, gi) => (
       <>
         {g.grupo && <h4>{g.grupo}</h4>}
-        <ul class="ed-lista" data-lista={`ingredientes.${gi}.lista`} data-era={JSON.stringify(g.lista.map((i) => i.nombre))} data-seccion={g.grupo ?? 'Ingredientes'} data-que="un ingrediente" data-en-la-masa={g.lista.some((i) => i.en_la_masa) && !g.fuera_de_la_masa ? 'si' : undefined}>
+        <ul class="ed-lista" data-lista={`ingredientes.${gi}.lista`} data-era={JSON.stringify(g.lista.map((i) => i.nombre))} data-seccion={g.grupo ?? 'Ingredientes'} data-que="un ingrediente" data-con-porc={conHarina && !g.fuera_de_la_masa ? 'si' : undefined} data-en-la-masa={g.lista.some((i) => i.en_la_masa) && !g.fuera_de_la_masa ? 'si' : undefined}>
           {g.lista.map((i, li) => {
             const en = `ingredientes.${gi}.lista.${li}`;
             return (
@@ -69,6 +72,12 @@ const enMasa = Object.entries(EN_LA_MASA).map(([id, m]) => ({ id, nombre: etique
                     <span class="ed-peso">
                       <input inputmode="decimal" autocomplete="off" data-en={`${en}.cantidad`} data-valor={JSON.stringify(i.cantidad)} data-unidad={i.unidad} data-nombre={i.nombre} aria-label={`Cantidad: ${i.nombre}`} />
                       <span>{i.unidad}</span>
+                      {conHarina && pesoEnMasa(g, i) > 0 && (
+                        <span class="ed-porc">
+                          <input inputmode="decimal" autocomplete="off" data-porc data-gramos={i.unidad === 'ml' && i.liquido ? GRAMOS_POR_ML[i.liquido] : 1} data-es={i.en_la_masa} aria-label={`% sobre la harina: ${i.nombre}`} />
+                          <span>%</span>
+                        </span>
+                      )}
                     </span>
                   )}
                   <div class="editable" data-en={`${en}.nombre`} data-valor={i.nombre} data-nombre={`Nombre de «${i.nombre}»`}></div>
@@ -121,7 +130,7 @@ const enMasa = Object.entries(EN_LA_MASA).map(([id, m]) => ({ id, nombre: etique
 
     <div class="ed-barra">
       <button class="boton" type="button" id="c-salir">Salir</button>
-      <span id="c-cuantos" aria-live="polite"></span>
+      <span class="ed-estado"><span id="c-cuantos" aria-live="polite"></span><small id="c-hidratacion"></small></span>
       <button class="boton guardar" type="submit" id="c-guardar">Guardar</button>
     </div>
   </form>
@@ -138,6 +147,7 @@ const enMasa = Object.entries(EN_LA_MASA).map(([id, m]) => ({ id, nombre: etique
             <button class="chip" type="button" data-valor="ml">ml</button>
             <button class="chip" type="button" data-valor="nada">Sin peso</button>
           </span>
+          <span class="ed-porc" hidden><input inputmode="decimal" autocomplete="off" data-porc placeholder="%" aria-label="% sobre la harina" /><span>% de la harina</span></span>
         </div>
         <div class="editable chico" data-campo="texto" data-guia="Cuánto: a gusto, un puñado…" hidden></div>
         <div class="ed-pregunta" data-ver="liquido" hidden>
