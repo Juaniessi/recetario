@@ -93,8 +93,10 @@ node scripts/subir.mjs --mensaje "Pan dulce a maquina, sin masa madre"
    navegador. El mensaje va en castellano y **sin tildes ni eñes**, porque esa
    herramienta solo acepta ASCII. Si la sesión no tiene esa herramienta, pedirle a
    Juan que haga doble click en `subir-recetas.bat`, que pregunta antes de subir.
-3. Avisarle a Juan que se abrió el navegador y que autorice. **Eso lo hace
-   siempre él**: Claude no toca esa página ni escribe usuarios ni contraseñas.
+3. Avisarle a Juan que se abrió la ventana de GitHub y que toque *Sign in with
+   your browser*. **Ese clic es su aprobación y lo hace siempre él**: Claude no toca
+   esa ventana ni escribe usuarios ni contraseñas. Si en el navegador tiene la
+   sesión de GitHub abierta, después del clic no le pide nada más.
 4. Leer la terminal hasta que diga «Listo».
 5. **Comprobar, siempre**, antes de decir que terminó:
    - que la página responde: `https://juaniessi.github.io/recetario/<archivo-sin-.md>/`;
@@ -109,7 +111,11 @@ publique. En cada corrida le pone al repo `credential.credentialStore = none`,
 para que no use ni guarde ninguna: el 25/11 y el 14/12 la subida salió sin
 preguntarle a Juan, porque otro repo había dejado una guardada.
 
-- **No sacar** el `credentialStore = none` ni el borrado del final.
+- **No sacar** el `credentialStore = none` ni el borrado del final, ni poner
+  `credential.gitHubAuthModes=browser`: saltea la ventana y, con la sesión de
+  GitHub abierta en el navegador, sube sin que Juan toque nada (pasó dos veces el
+  22/12/2026). **No decirle a Juan «autorizaste» sin saberlo**: si entre el commit
+  y el push pasaron pocos segundos, no hubo aprobación.
 - Probar sin subir: `node scripts/subir.mjs --prueba`.
 - Si el push falla (no se autorizó), el commit queda guardado en la PC y la
   próxima corrida lo sube.

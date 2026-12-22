@@ -1,13 +1,13 @@
 // Sube al sitio los cambios del recetario. Hay dos maneras de usarlo:
 //
 // - Claude: node scripts/subir.mjs --mensaje "Pan dulce a maquina"
-//   No pregunta nada en la terminal: Juan solo autoriza en el navegador.
+//   No pregunta nada en la terminal: Juan solo autoriza en la ventana de GitHub.
 // - Juan: doble click en subir-recetas.bat. Pregunta antes de subir.
 //
 // 0. Si se subió algo desde otra PC o desde la web de GitHub, lo trae primero.
 // 1. Muestra qué archivos cambiaron.
 // 2. Corre las pruebas y compila: si una receta tiene un error, frena acá.
-// 3. Hace el commit y el push. El push abre el navegador para autorizar en GitHub.
+// 3. Hace el commit y el push. El push abre la ventana para autorizar en GitHub.
 //    (Sin --mensaje, antes pide confirmación.)
 // 4. Este repo no usa ni guarda autorizaciones (credentialStore = none): cada
 //    subida pide autorizar. Y al terminar borra cualquier autorización de GitHub
@@ -164,14 +164,12 @@ if (cambios.length) {
   if (!commit.ok) salir(`No se pudo guardar el cambio:\n${commit.salida}`);
 }
 
-console.log('Se abre el navegador para autorizar en GitHub. Sin esa autorización no se sube nada.');
+console.log('Se abre la ventana de GitHub: tocá «Sign in with your browser». Sin ese clic no se sube nada.');
 console.log('(No escribas usuario ni contraseña acá: GitHub no los acepta.)\n');
-// gitHubAuthModes=browser: va directo al navegador, sin la ventana que hace elegir cómo entrar.
-const push = correr(
-  'git',
-  ['-c', 'credential.gitHubAuthModes=browser', 'push', '--quiet', 'origin', 'main'],
-  { ver: true },
-);
+// No poner credential.gitHubAuthModes=browser: saltea esta ventana, y si el navegador
+// tiene la sesión de GitHub abierta, autoriza solo, sin que Juan toque nada (pasó el
+// 22/12/2026, dos veces). El clic en la ventana es la aprobación.
+const push = correr('git', ['push', '--quiet', 'origin', 'main'], { ver: true });
 
 // Este repo ya no guarda nada (credentialStore = none), pero por si otro repo de
 // la PC dejó una autorización de GitHub guardada en Windows, se borra igual.
