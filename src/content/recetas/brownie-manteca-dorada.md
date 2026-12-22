@@ -100,3 +100,4 @@ ingredientes:
 ## Registro de pruebas
 
 - **Noviembre de 2026 — molde de 20 × 20, con 5 g de sal.** Salió mucho mejor que el brownie húmedo: pasa a ser el brownie de la casa. En algunas partes se sentía más la sal que en otras, aunque se mezcló con batidora (la sal iba con la harina). Para la próxima: 4 g de sal, batida con los huevos y el azúcar.
+- **15/11/2026 — molde de 20 × 20.** 35 minutos de horno. Bajar la sal a 4g. Quizas aumentar un poco el azúcar con el chocolate 71% porque es realmente fuerte. Un 5% probaría.
