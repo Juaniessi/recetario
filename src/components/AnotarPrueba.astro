@@ -130,8 +130,12 @@ const moldeBase = molde ? (molde.forma === 'redondo' ? `molde redondo de ${molde
     }
   }
 
-  // Lo que se está mirando en la receta: el molde, y cuánto se escaló.
+  // Lo que se está mirando en la receta: el molde, cuánto se escaló y los %.
   function varianteDeLaPagina(): string {
+    const cambios = quizas('cambios', HTMLElement)?.textContent ?? '';
+    return [moldeDeLaPagina(), cambios].filter(Boolean).join(', ').slice(0, variante.maxLength);
+  }
+  function moldeDeLaPagina(): string {
     const factor = document.getElementById('factor')?.textContent ?? '×1';
     const ancho = quizas('m-ancho', HTMLInputElement)?.value.trim();
     const largo = quizas('m-largo', HTMLInputElement)?.value.trim();

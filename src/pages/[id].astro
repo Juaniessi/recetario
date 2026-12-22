@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import AnotarPrueba from '../components/AnotarPrueba.astro';
 import { leerArbol, nombreDeRama, colorDeRama } from '../lib/categorias.ts';
 import { ETIQUETAS, etiquetaIngrediente, htmlIngrediente, htmlCantidad, htmlUnidadNatural, reemplazarCantidades } from '../lib/receta.ts';
-import { numero, masaTotal, cantidad, unidades } from '../lib/escala.ts';
+import { numero, masaTotal, pesoEnMasa, cantidad, unidades } from '../lib/escala.ts';
 
 export async function getStaticPaths() {
   const recetas = await getCollection('recetas');
@@ -29,8 +29,8 @@ const cuerpo = reemplazarCantidades(entry.rendered?.html ?? '', r, entry.filePat
 const todos = r.ingredientes.flatMap((g) => g.lista);
 // Lo que se puede usar para «un ingrediente»: lo que tiene cantidad y escala.
 const pesables = todos
-  .flatMap((i) => (i.cantidad !== undefined && i.escala ? [{ nombre: i.nombre, base: Array.isArray(i.cantidad) ? i.cantidad[0] : i.cantidad, unidad: i.unidad }] : []));
-const [huevo] = todos.flatMap((i) => (i.unidad_natural && typeof i.cantidad === 'number' ? [{ cantidad: i.cantidad, natural: i.unidad_natural }] : []));
+  .flatMap((i) => (i.cantidad !== undefined && i.escala ? [{ nombre: i.nombre, orden: todos.indexOf(i), base: Array.isArray(i.cantidad) ? i.cantidad[0] : i.cantidad, unidad: i.unidad }] : []));
+const [huevo] = todos.flatMap((i) => (i.unidad_natural && typeof i.cantidad === 'number' ? [{ cantidad: i.cantidad, natural: i.unidad_natural, orden: todos.indexOf(i) }] : []));
 const huevosBase = huevo && unidades(huevo.cantidad, huevo.natural.gramos);
 const masa = masaTotal(r.ingredientes);
 const moldeTexto =
@@ -131,7 +131,7 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
         )}
 
         {huevo && (
-          <div class="modo" data-panel="huevos" hidden data-base={huevo.cantidad}>
+          <div class="modo" data-panel="huevos" hidden data-base={huevo.cantidad} data-ing={huevo.orden}>
             <p class="ayuda">
               La receta pide {numero(huevo.cantidad)} g de huevo, {huevosBase === '1' ? `1 ${huevo.natural.nombre}` : `unos ${huevosBase} ${huevo.natural.plural}`}. Elegí cuántos enteros vas a usar y no sobra medio huevo.
             </p>
@@ -152,7 +152,7 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
             <div class="fila">
               <select id="d-ing" aria-label="Ingrediente">
                 {pesables.map((p) => (
-                  <option value={p.base} data-unidad={p.unidad}>{p.nombre}</option>
+                  <option value={p.base} data-unidad={p.unidad} data-ing={p.orden}>{p.nombre}</option>
                 ))}
               </select>
               <input id="d-cant" inputmode="decimal" aria-label="Cantidad que quiero usar" />
@@ -204,23 +204,34 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
             <label>
               <input type="checkbox" />
               <span>
-                <Fragment set:html={htmlIngrediente(i)} /> {i.nombre}
+                <Fragment set:html={htmlIngrediente(i, todos.indexOf(i))} /> {i.nombre}
                 {i.opcional && <span class="opcional">opcional</span>}
-                {i.unidad_natural && <span class="extra"><Fragment set:html={htmlUnidadNatural(i)} /></span>}
+                {i.unidad_natural && <span class="extra"><Fragment set:html={htmlUnidadNatural(i, todos.indexOf(i))} /></span>}
                 {i.alternativa && (
-                  <span class="extra">o <Fragment set:html={htmlCantidad(i.alternativa.cantidad, i.alternativa.unidad)} /> de {i.alternativa.nombre}</span>
+                  <span class="extra">o <Fragment set:html={htmlCantidad(i.alternativa.cantidad, i.alternativa.unidad, true, todos.indexOf(i))} /> de {i.alternativa.nombre}</span>
                 )}
                 {i.nota && <span class="extra">{i.nota}</span>}
                 {i.funcion && <span class="extra">Para qué: {i.funcion}</span>}
               </span>
             </label>
+            {i.cantidad !== undefined && (
+              <span class="pct">
+                <input inputmode="decimal" placeholder=" " autocomplete="off" maxlength="6" data-pct={todos.indexOf(i)} data-nombre={i.nombre} data-masa={pesoEnMasa(g, i)} aria-label={`Cambiar en %: ${i.nombre}`} />
+                <span aria-hidden="true">%</span>
+                <button type="button" class="signo" aria-label="Cambiar entre subir y bajar">+ / −</button>
+              </span>
+            )}
           </li>
         ))}
       </ul>
     </>
   ))}
+  <p class="con-cambios" id="con-cambios" hidden>
+    <span><b>Con cambios:</b> <span id="cambios"></span>. Solo en pantalla: la receta guardada no cambia.</span>
+    <button class="boton" type="button" id="sacar-cambios">Sacar los %</button>
+  </p>
   {masa.total > 0 && (
-    <p class="masa">Masa total: <Fragment set:html={htmlCantidad(masa.total, 'g')} /> <span class="ayuda">({aclaracionMasa})</span></p>
+    <p class="masa" id="masa">Masa total: <Fragment set:html={htmlCantidad(masa.total, 'g')} /> <span class="ayuda">({aclaracionMasa})</span></p>
   )}
 
   <div class="cuerpo"><Fragment set:html={cuerpo} /></div>
@@ -228,7 +239,7 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
 </Base>
 
 <script>
-  import { cantidad, rinde, factorPorMolde, factorDesde, factorPorUnidades, unidades, leerNumero, numero, type Molde } from '../lib/escala.ts';
+  import { cantidad, rinde, factorPorMolde, factorDesde, factorPorUnidades, unidades, leerNumero, leerPorcentaje, porcentaje, numero, type Molde } from '../lib/escala.ts';
   import { dato, elemento, quizas, todos, uno } from '../lib/dom.ts';
 
   const cantidades = todos('.cant[data-base]');
@@ -236,6 +247,12 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
   const salida = document.getElementById('factor');
   const CAMPOS = ['x-libre', 'x-rinde', 'd-cant', 'm-ancho', 'm-largo', 'h-cant', 't-cant'];
   let actual = 1;
+  // El % de cada ingrediente, por su lugar en la receta. Solo vive en la página (y
+  // en la dirección, para no perderlo si el celular la recarga).
+  const cuadritos = [...document.querySelectorAll<HTMLInputElement>('[data-pct]')];
+  const ajustes = new Map<string, number>();
+  // Cuánto cambia el ingrediente de este elemento: 1 si no tiene %.
+  const ajuste = (el: HTMLElement) => 1 + (ajustes.get(dato(el, 'ing')) ?? 0) / 100;
   // El peso de tus huevos se recuerda entre recetas, en este navegador.
   let pesoHuevo: number | null = null;
   try {
@@ -244,22 +261,36 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
 
   function contarUnidades() {
     for (const el of naturales) {
-      const n = unidades(Number(dato(el, 'base')) * actual, pesoHuevo ?? Number(dato(el, 'gramos')));
+      const n = unidades(Number(dato(el, 'base')) * ajuste(el) * actual, pesoHuevo ?? Number(dato(el, 'gramos')));
       el.textContent = `≈ ${n} ${n === '1' ? el.dataset.nombre : el.dataset.plural}`;
     }
+  }
+
+  function escribirCantidades() {
+    for (const el of cantidades) {
+      const [desde, hasta] = dato(el, 'base').split(',').map(Number);
+      const unidad = dato(el, 'unidad');
+      const factor = (el.classList.contains('fija') ? 1 : actual) * ajuste(el);
+      el.textContent = el.hasAttribute('data-entero')
+        ? `${rinde(desde, factor)} ${unidad}`
+        : cantidad(hasta === undefined ? desde : [desde, hasta], factor, unidad);
+      el.classList.toggle('cambiada', ajuste(el) !== 1);
+    }
+    contarUnidades();
+  }
+
+  function escribirDireccion() {
+    const p = new URLSearchParams();
+    if (actual !== 1) p.set('x', String(Math.round(actual * 10000) / 10000));
+    if (ajustes.size) p.set('p', [...ajustes].map(([ing, v]) => `${ing}:${v}`).join(','));
+    const s = p.toString().replaceAll('%3A', ':').replaceAll('%2C', ',');
+    history.replaceState(null, '', s ? `#${s}` : location.pathname + location.search);
   }
 
   // «origen» es el campo o botón que se tocó; null al abrir la página.
   function aplicar(factor: number, origen: HTMLElement | null) {
     actual = factor;
-    for (const el of cantidades) {
-      const [desde, hasta] = dato(el, 'base').split(',').map(Number);
-      const unidad = dato(el, 'unidad');
-      el.textContent = el.hasAttribute('data-entero')
-        ? `${rinde(desde, factor)} ${unidad}`
-        : cantidad(hasta === undefined ? desde : [desde, hasta], factor, unidad);
-    }
-    contarUnidades();
+    escribirCantidades();
     if (salida) salida.textContent = `×${numero(Math.round(factor * 100) / 100)}`;
     for (const b of todos('[data-x]')) b.setAttribute('aria-pressed', String(Number(b.dataset.x) === factor));
     // Los otros campos se vacían para que no muestren algo que ya no vale.
@@ -268,8 +299,57 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
       const campo = quizas(id, HTMLInputElement);
       if (campo && campo.closest('.modo') !== grupo) campo.value = '';
     }
-    history.replaceState(null, '', factor === 1 ? location.pathname + location.search : `#x=${Math.round(factor * 10000) / 10000}`);
+    escribirDireccion();
   }
+
+  // --- El % de cada ingrediente: cambia solo ese, acá y en los pasos ---
+  const conCambios = quizas('con-cambios', HTMLElement);
+  const masas = [uno('#masa .cant'), uno('[data-panel="masa"]')].filter((el) => el !== null);
+  const masaBase = masas.length ? Number(dato(masas[0], 'base')) : 0;
+
+  function ajustar() {
+    ajustes.clear();
+    let extra = 0;
+    const lista: string[] = [];
+    for (const c of cuadritos) {
+      const v = leerPorcentaje(c.value);
+      if (v === null) c.setAttribute('aria-invalid', 'true');
+      else c.removeAttribute('aria-invalid');
+      if (!v) continue;
+      ajustes.set(dato(c, 'pct'), v);
+      extra += (Number(dato(c, 'masa')) * v) / 100;
+      lista.push(`${dato(c, 'nombre')} ${porcentaje(v)}`);
+    }
+    for (const el of masas) el.dataset.base = String(masaBase + extra);
+    if (conCambios) {
+      conCambios.hidden = lista.length === 0;
+      elemento('cambios', HTMLElement).textContent = lista.join(' · ');
+    }
+    escribirCantidades();
+    escribirDireccion();
+  }
+  for (const c of cuadritos) {
+    c.addEventListener('input', () => {
+      ajustar();
+      // «Quiero 1 kg de masa» ya no vale si después cambió un ingrediente.
+      for (const id of ['d-cant', 'h-cant', 't-cant']) {
+        const campo = quizas(id, HTMLInputElement);
+        if (campo) campo.value = '';
+      }
+    });
+    const signo = uno('.signo', c.parentElement ?? document);
+    signo?.addEventListener('pointerdown', (e) => e.preventDefault()); // que no se cierre el teclado
+    signo?.addEventListener('click', () => {
+      const t = c.value.trim();
+      c.value = /^[-−]/.test(t) ? t.slice(1) : `-${t.replace(/^\+/, '')}`;
+      c.focus();
+      c.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  quizas('sacar-cambios', HTMLButtonElement)?.addEventListener('click', () => {
+    for (const c of cuadritos) c.value = '';
+    ajustar();
+  });
 
   // Pestañas de las formas de escalar.
   todos('[data-modo]').forEach((b) =>
@@ -329,7 +409,7 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
           localStorage.setItem('peso-huevo', String(peso));
         } catch {}
       }
-      if (n && peso) aplicar(factorPorUnidades(Number(dato(panelHuevos, 'base')), n, peso), hCant);
+      if (n && peso) aplicar(factorPorUnidades(Number(dato(panelHuevos, 'base')) * ajuste(panelHuevos), n, peso), hCant);
     };
     hCant.addEventListener('input', porHuevos);
     hPeso.addEventListener('input', porHuevos);
@@ -341,7 +421,7 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
     if (!dCant || !dIng) return;
     elemento('d-unidad', HTMLElement).textContent = dato(dIng.selectedOptions[0], 'unidad');
     const quiero = leerNumero(dCant.value);
-    if (quiero) aplicar(factorDesde(Number(dIng.value), quiero), dCant);
+    if (quiero) aplicar(factorDesde(Number(dIng.value) * ajuste(dIng.selectedOptions[0]), quiero), dCant);
   };
   dCant?.addEventListener('input', desde);
   dIng?.addEventListener('change', desde);
@@ -353,7 +433,14 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
     if (quiero && panelMasa) aplicar(quiero / Number(dato(panelMasa, 'base')), tCant);
   });
 
-  const inicial = leerNumero(new URLSearchParams(location.hash.slice(1)).get('x') ?? '');
+  const direccion = new URLSearchParams(location.hash.slice(1));
+  for (const par of (direccion.get('p') ?? '').split(',')) {
+    const [ing, v] = par.split(':');
+    const c = cuadritos.find((x) => x.dataset.pct === ing);
+    if (c && v) c.value = v.replace('.', ',');
+  }
+  const inicial = leerNumero(direccion.get('x') ?? '');
+  if (direccion.has('p')) ajustar();
   if (inicial && cantidades.length) aplicar(inicial, null);
   else {
     uno('[data-x="1"]')?.setAttribute('aria-pressed', 'true');

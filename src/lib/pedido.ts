@@ -12,7 +12,7 @@ export interface Prueba {
 }
 
 export const LARGO_TEXTO = 1500;
-export const LARGO_VARIANTE = 80;
+export const LARGO_VARIANTE = 200;
 const REPO = 'https://github.com/Juaniessi/recetario';
 
 // "2026-12-22" -> "22/12/2026"

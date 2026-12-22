@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { redondear, cantidad, rinde, factorPorMolde, factorDesde, leerNumero, factorPorUnidades, unidades, masaTotal, type Cantidad } from './escala.ts';
+import { redondear, cantidad, rinde, factorPorMolde, factorDesde, leerNumero, factorPorUnidades, unidades, masaTotal, leerPorcentaje, porcentaje, type Cantidad } from './escala.ts';
 
 const ing = (cantidad: Cantidad, extra: { unidad?: string; opcional?: boolean } = {}) => ({ nombre: 'x', cantidad, unidad: 'g', escala: true, opcional: false, ...extra });
 // El brownie de 20 × 20 con chocolate 70 %.
@@ -67,6 +67,19 @@ test('desde un ingrediente: 384 g de huevo sobre 384 da ×1', () => {
   assert.equal(factorDesde(384, 384), 1);
   assert.equal(factorDesde(50, 100), 2);
   assert.equal(factorDesde([10, 16], 20), 2); // con rango manda el primero
+});
+
+test('el % de un ingrediente', () => {
+  assert.equal(leerPorcentaje('10'), 10);
+  assert.equal(leerPorcentaje(' +2,5 % '), 2.5);
+  assert.equal(leerPorcentaje('-5'), -5);
+  assert.equal(leerPorcentaje(''), 0);
+  assert.equal(leerPorcentaje('-'), 0);
+  assert.equal(leerPorcentaje('-100'), null);
+  assert.equal(leerPorcentaje('abc'), null);
+  assert.equal(leerPorcentaje('501'), null);
+  assert.equal(porcentaje(10), '+10 %');
+  assert.equal(porcentaje(-2.5), '−2,5 %');
 });
 
 test('lee números con coma o punto', () => {

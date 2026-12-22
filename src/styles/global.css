@@ -218,3 +218,18 @@ button, input, select { font: inherit; color: inherit; }
 .calendario .dias button.hoy { font-weight: 700; color: var(--acento); }
 .calendario .dias button:not(:disabled):hover { background: var(--acento-pastel); }
 .calendario .dias button[aria-pressed='true'] { background: var(--acento); color: #fff; }
+
+/* El % de cada ingrediente. El signo flota sobre el cuadrito: nada se corre al escribir. */
+.ingredientes li { display: flex; gap: 10px; align-items: flex-start; }
+.ingredientes label { flex: 1; min-width: 0; }
+.pct { position: relative; flex: none; display: flex; align-items: center; gap: 3px; padding: 7px 0; color: var(--suave); font-size: 0.9rem; }
+.pct input { width: 3.4em; height: 36px; padding: 0 6px; text-align: right; font-size: 16px; color: var(--texto); border: 1px solid var(--borde); border-radius: 9px; background: var(--superficie); }
+.pct input:hover { border-color: var(--acento); }
+.pct input:focus { outline: 0; border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-pastel); }
+.pct input:not(:placeholder-shown), .cant.cambiada { background: var(--resaltado); }
+.pct input[aria-invalid] { border-color: #d3302f; box-shadow: 0 0 0 3px rgb(211 48 47 / 0.15); }
+.ingredientes .cant.cambiada { border-radius: 4px; padding: 0 3px; }
+.cuerpo .cant.cambiada { background: #ffd95e; }
+.signo { display: none; position: absolute; right: 100%; top: 5px; margin-right: 6px; height: 40px; padding: 0 12px; white-space: nowrap; border: 0; border-radius: 10px; background: var(--acento); color: #fff; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgb(35 37 46 / 0.25); user-select: none; z-index: 1; }
+.pct:focus-within .signo { display: block; }
+.con-cambios { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--resaltado); }

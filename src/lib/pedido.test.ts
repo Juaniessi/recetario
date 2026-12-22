@@ -21,7 +21,7 @@ test('un issue común no es un pedido', () => {
 });
 
 test('el texto más largo entra en el link de GitHub', () => {
-  const link = linkDelPedido({ ...P, texto: 'mañana salió bien '.repeat(100).slice(0, 1500), variante: 'ñ'.repeat(80) }, 'Brownie de manteca dorada');
+  const link = linkDelPedido({ ...P, texto: 'mañana salió bien '.repeat(100).slice(0, 1500), variante: 'ñ'.repeat(200) }, 'Brownie de manteca dorada');
   assert.ok(link.length < 6000, String(link.length));
 });
 

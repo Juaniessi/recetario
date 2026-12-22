@@ -136,6 +136,11 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
   se van cuando Astro lo actualice.
 - **El código pasó a TypeScript**, sin cambios en el sitio.
 
+- **Un % en cada ingrediente** (pedido de Juan): se escribe 10 en el cuadrito y ese
+  ingrediente sube 10 % en la lista, en los pasos y en la masa total, sin mover el
+  resto; con «+ / −» baja. Es solo en pantalla: la receta no cambia. Va en la
+  dirección (`#p=5:10`), para no perderlo si el celular recarga, y «Anotar una
+  prueba» lo copia en «Molde o variante».
 - **«Anotar una prueba»**: Juan completa el formulario en el celular, se abre GitHub
   con un issue ya escrito y, al crearlo, el workflow «Pedidos» suma la prueba a la
   receta, controla que compile, publica y cierra el issue. Se eligió esto y no un
@@ -147,16 +152,15 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
 ## Pendientes
 
 - **Editar desde el celular** (22/12/2026, a partir del panel de los feriados).
-  Hecho: seguridad, TypeScript y «Anotar una prueba». **Falta que Juan lo pruebe en
-  su celular** (si tiene la app de GitHub, puede abrirse la app y perderse lo
-  escrito). Si anda, siguen, con el mismo camino: marcar «De la casa», «En desuso»
+  Hecho: seguridad, TypeScript, «Anotar una prueba» (probada por Juan en su celular el
+  22/12) y el % por ingrediente. Siguen, aprobando en GitHub igual que las pruebas: marcar «De la casa», «En desuso»
   y «En prueba», y corregir una receta tocando y arrastrando. No hace falta cargar
   recetas nuevas desde ahí: Juan pasa el reel y Claude la escribe.
 - **Ajuste del repo que hace Juan**: Settings → General → Features → Issues →
   «Creation allowed by: Collaborators only», para que nadie más pueda crear issues.
-- Brownie de manteca dorada: probar la sal a 4 g batida con los huevos, y
-  anotar el tiempo real de horno y el día (la primera prueba no los registró).
-  Al 22/12/2026 Juan no lo volvió a hacer; lo hace en estos días y cuenta.
+- Brownie de manteca dorada: probar la sal a 4 g batida con los huevos, y un 5 % más
+  de azúcar (con el cuadrito de %, sin cambiar la receta). Al 22/12/2026 Juan no lo
+  volvió a hacer; lo hace en estos días y lo anota.
 - Pollo «Gourmet de Shanghai» (https://www.instagram.com/reel/DfvA6RLBRJq/): el
   video no da cantidades. Se carga si Juan las averigua. Falta decidir si es una
   variante del pollo agridulce o una receta aparte.

@@ -63,6 +63,26 @@ export function unidades(gramos: number, gramosPorUnidad: number): string {
   return numero(Math.round((gramos / gramosPorUnidad) * 2) / 2);
 }
 
+// Lo que se escribe en el cuadrito de %: "10", "-5", "+2,5", "10 %". Vacío o un
+// signo solo es 0 (se está escribiendo); null si no es un porcentaje que sirva.
+export function leerPorcentaje(texto: string): number | null {
+  const t = texto.replace(/[\s%]/g, '').replace('−', '-').replace(',', '.');
+  if (t === '' || t === '-' || t === '+') return 0;
+  const valor = Number(t);
+  return Number.isFinite(valor) && valor > -100 && valor <= 500 ? valor : null;
+}
+
+// 10 -> "+10 %" · -2.5 -> "−2,5 %"
+export function porcentaje(valor: number): string {
+  return `${valor < 0 ? '−' : '+'}${numero(Math.abs(valor))} %`;
+}
+
+// Lo que un ingrediente suma a la masa: 0 si no cuenta.
+export function pesoEnMasa(g: GrupoDeMasa, i: GrupoDeMasa['lista'][number]): number {
+  if (g.fuera_de_la_masa || i.cantidad === undefined || !i.escala || i.opcional) return 0;
+  return Array.isArray(i.cantidad) ? (i.cantidad[0] + i.cantidad[1]) / 2 : i.cantidad;
+}
+
 // Masa total de la receta: lo que tiene cantidad y escala, sin opcionales ni
 // grupos marcados fuera_de_la_masa. Los ml se cuentan como g (aproximado);
 // un rango cuenta por su punto medio.
@@ -76,9 +96,9 @@ export function masaTotal(ingredientes: GrupoDeMasa[]) {
       continue;
     }
     for (const i of g.lista) {
-      if (i.cantidad === undefined || !i.escala || i.opcional) continue;
-      total += Array.isArray(i.cantidad) ? (i.cantidad[0] + i.cantidad[1]) / 2 : i.cantidad;
-      if (i.unidad === 'ml') hayMl = true;
+      const peso = pesoEnMasa(g, i);
+      total += peso;
+      if (peso && i.unidad === 'ml') hayMl = true;
     }
   }
   return { total, fuera, hayMl };
