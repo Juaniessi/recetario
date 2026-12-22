@@ -19,7 +19,8 @@ Qué leer, según lo que haya que hacer:
 
 ## Quién es Juan y cómo trabajar con él
 
-- Juan usa el sitio **en la cocina, desde el celular**. Lo central son las
+- Juan usa el sitio **en la cocina, desde el celular: un Samsung con Firefox**. La vista previa es
+  Chrome: lo que toque sonido, pantalla o permisos hay que probarlo también en Firefox. Lo central son las
   **categorías** (árbol por tipo de comida, con comidas principales separadas
   de postres, más botones Dulce / Salado, Equipo e Ingrediente principal) y
   **escalar** (por molde o fuente, por huevos enteros, por un ingrediente, por

@@ -2,6 +2,7 @@
 // Se guarda a qué hora suenan, no cuánto falta: si la página se cierra, la cuenta sigue bien.
 import { elemento, todos, uno } from './dom.ts';
 import { pedirPantalla } from './pantalla.ts';
+import { alarma, arranque, aviso, bloqueado, destrabar, mantenerViva, preparar } from './sonido.ts';
 import { esLargo, falta, fase, paraQue, reloj, sumarMinuto, type Timer } from './tiempos.ts';
 
 const LUGAR = 'timers';
@@ -32,45 +33,24 @@ function guardar() {
 }
 
 // --- El sonido ---
-let audio: AudioContext | undefined;
-function despertarAudio() {
-  audio ??= new AudioContext();
-  if (audio.state !== 'running') audio.resume().then(pintar, () => {});
-}
-function pitido(notas: number[]) {
-  if (audio?.state !== 'running') return;
-  notas.forEach((hz, i) => {
-    const t = audio!.currentTime + i * 0.2;
-    const o = new OscillatorNode(audio!, { type: 'square', frequency: hz });
-    const g = new GainNode(audio!, { gain: 0 });
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.35, t + 0.01);
-    g.gain.setValueAtTime(0.35, t + 0.12);
-    g.gain.linearRampToValueAtTime(0, t + 0.15);
-    o.connect(g).connect(audio!.destination);
-    o.start(t);
-    o.stop(t + 0.16);
-  });
-}
+// Firefox no vibra: no tiene esta función.
 const vibrar = (patron: number[]) => void navigator.vibrate?.(patron);
-
 let ultimo = 0;
-let toques = 0; // los que faltan del primer aviso de un rango
 function sonar(ahora: number) {
+  const listo = timers.some((t) => !sacados.has(t.id) && fase(t, ahora) === 'listo' && ahora - t.hasta < SUENA);
+  alarma(listo);
+  if (listo && ahora - ultimo > 1400) {
+    ultimo = ahora;
+    vibrar([250, 100, 250, 100, 400]);
+  }
   for (const t of timers) {
     if (fase(t, ahora) !== 'mirar' || t.avisado || sacados.has(t.id)) continue;
     t.avisado = true;
-    toques = 3;
     guardar();
+    if (listo) continue;
+    aviso();
+    vibrar([200, 100, 200]);
   }
-  const listo = timers.some((t) => !sacados.has(t.id) && fase(t, ahora) === 'listo' && ahora - t.hasta < SUENA);
-  if (!(listo || toques) || ahora - ultimo < 1400) return;
-  ultimo = ahora;
-  if (listo) {
-    pitido([1175, 1175, 1568]);
-    vibrar([250, 100, 250, 100, 400]);
-  } else pitido([880, 1175]), vibrar([200, 100, 200]);
-  toques = Math.max(0, toques - 1);
 }
 
 // --- En pantalla ---
@@ -150,7 +130,8 @@ function pintar() {
     b.setAttribute('aria-pressed', String(vivos.some((t) => t.cual === i && aca(t))));
 
   sonar(ahora);
-  sinSonido.hidden = !vivos.length || audio?.state === 'running';
+  sinSonido.hidden = !vivos.length || !bloqueado();
+  mantenerViva(document.visibilityState === 'hidden' && vivos.some((t) => ahora - t.hasta < SUENA), pintar);
   caja.hidden = !timers.length;
   pedirPantalla('timer', vivos.some((t) => !esLargo(t) && ahora - t.hasta < SUENA));
   if (timers.length) latido ??= window.setInterval(pintar, 250);
@@ -178,7 +159,6 @@ function nombrePaso(boton: HTMLElement): string {
 
 todos('.tiempo').forEach((b, cual) =>
   b.addEventListener('click', () => {
-    despertarAudio();
     const corre = timers.find((t) => !sacados.has(t.id) && t.cual === cual && aca(t));
     if (corre) {
       fila(corre).animate([{ transform: 'translateY(-6px)' }, { transform: 'none' }], { duration: 300 });
@@ -199,16 +179,20 @@ todos('.tiempo').forEach((b, cual) =>
     });
     guardar();
     pintar();
-    // Un toque corto: confirma que arrancó y que el volumen está alto.
-    setTimeout(() => pitido([1175]), 120);
+    // Dos pitidos: confirman que arrancó y que el volumen está alto.
+    if (!timers.some((t) => fase(t, ahora) === 'listo')) arranque();
+    preparar();
     vibrar([60]);
   }),
 );
 
-// Al volver a abrir la página el navegador no deja sonar hasta que se la toque.
-document.addEventListener('pointerdown', () => timers.length && despertarAudio());
-sinSonido.addEventListener('click', despertarAudio);
-document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && pintar());
+// Al volver a abrir la página el navegador no deja sonar hasta que se la toque. Vale el toque
+// terminado («click»): para Firefox, apoyar el dedo no alcanza.
+document.addEventListener('click', () => {
+  destrabar();
+  if (timers.length) pintar();
+});
+document.addEventListener('visibilitychange', pintar);
 window.addEventListener('storage', (e) => {
   if (e.key !== LUGAR) return;
   leer();
@@ -218,5 +202,5 @@ window.addEventListener('storage', (e) => {
 new ResizeObserver(() => document.documentElement.style.setProperty('--timers', `${caja.offsetHeight}px`)).observe(caja);
 
 leer();
-if (timers.length) despertarAudio();
+if (timers.length) preparar();
 pintar();
