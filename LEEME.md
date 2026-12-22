@@ -194,6 +194,8 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
   puede pedir de nuevo.
 - **Escribir la escala** (Juan, 22/12/2026): al lado de ×½, ×1 y ×2 hay un cuadrito donde se escribe
   «3», «3x», «0,75x» o «3/4». Reemplazó a la pestaña «Un número», que estaba escondida.
+  Para que se note que ya quedó aplicado, sin Enter ni botón, el cuadrito se prende como los
+  botones y las cantidades que cambian destellan.
 
 ## Pendientes
 

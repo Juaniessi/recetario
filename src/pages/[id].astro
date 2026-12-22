@@ -351,9 +351,19 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
   // «origen» es el campo o botón que se tocó; null al abrir la página.
   function aplicar(factor: number, origen: HTMLElement | null) {
     actual = factor;
+    const antes = cantidades.map((el) => el.textContent);
     escribirCantidades();
+    // Las que cambiaron destellan: se ve que ya quedó aplicado, sin tocar nada más.
+    if (origen) {
+      cantidades.forEach((el, i) => {
+        if (el.textContent !== antes[i]) el.animate([{ backgroundColor: '#ffd95e', borderRadius: '4px', offset: 0 }], { duration: 1200, easing: 'ease-in' });
+      });
+    }
     if (salida && salida !== origen) escribirFactor();
-    for (const b of todos('[data-x]')) b.setAttribute('aria-pressed', String(Number(b.dataset.x) === factor));
+    const botones = todos('[data-x]');
+    for (const b of botones) b.setAttribute('aria-pressed', String(Number(b.dataset.x) === factor));
+    // Lo que no está en los botones es la opción elegida: el cuadrito se prende como ellos.
+    salida?.classList.toggle('activo', !botones.some((b) => Number(b.dataset.x) === factor));
     // Los otros campos se vacían para que no muestren algo que ya no vale.
     const grupo = origen?.closest('.modo');
     for (const id of CAMPOS) {

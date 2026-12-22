@@ -160,10 +160,14 @@ button, input, select { font: inherit; color: inherit; }
 .factor-texto { color: var(--suave); }
 @media (max-width: 385px) { .factor-barra { column-gap: 6px; } .factor-barra .chips { gap: 5px; } .factor-barra .chip { padding-inline: 9px; } }
 .factor-campo { white-space: nowrap; color: var(--texto); font-weight: 700; font-size: 1.2rem; }
-.factor-campo input { width: 3.4em; min-height: 42px; margin-left: 4px; padding: 2px 6px; border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie); font: inherit; color: inherit; }
+.factor-campo input { width: 3.4em; min-height: 42px; margin-left: 7px; padding: 2px 6px; border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie); font: inherit; color: inherit; }
+.factor-campo input { transition: background-color 0.15s, box-shadow 0.15s; }
 .factor-campo input:hover { border-color: var(--acento); }
 .factor-campo input:focus { outline: 0; border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-pastel); }
-.factor-campo input[aria-invalid] { border-color: #d3302f; box-shadow: 0 0 0 3px rgb(211 48 47 / 0.15); }
+/* Prendido igual que un botón elegido. */
+.factor-campo input.activo { background: var(--acento); border-color: var(--acento); color: #fff; caret-color: #fff; box-shadow: 0 0 0 4px rgb(75 86 184 / 0.28), 0 0 14px 2px rgb(75 86 184 / 0.28); }
+.factor-campo input.activo::selection { background: #fff; color: var(--acento); }
+.factor-campo input[aria-invalid] { background: var(--superficie); color: inherit; caret-color: auto; border-color: #d3302f; box-shadow: 0 0 0 3px rgb(211 48 47 / 0.15); }
 .escalar { background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; padding: 4px 16px 16px; margin-top: 12px; }
 .escalar h2 { margin: 12px 0 10px; font-size: 1.05rem; }
 .modo { padding-top: 12px; }
