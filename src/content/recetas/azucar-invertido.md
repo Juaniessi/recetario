@@ -21,6 +21,7 @@ ingredientes:
         nombre: Azúcar
         cantidad: 350
         unidad: g
+        nota: no uses mascabo, tiene que quedar neutro
       - id: agua
         nombre: Agua
         cantidad: 167
@@ -53,6 +54,7 @@ ingredientes:
 
 ## Notas
 
+- **No va azúcar mascabo, solo blanca.** Este jarabe se usa en otras recetas y tiene que quedar sin color ni gusto propio. Además el mascabo es apenas ácido, y la cuenta del bicarbonato está hecha para azúcar común.
 - **Qué es:** el ácido y el calor parten el azúcar común en glucosa y fructosa, y queda algo de azúcar sin partir. El bicarbonato neutraliza el ácido para que no quede gusto ácido.
 - **¿Ácido cítrico o jugo de limón?** El cítrico da siempre la misma acidez y no deja sabor, así que sirve para todo. **Si es para algo que lleva limón** (lemon pie, mermelada de limón, un sorbete), puede convenir hacerlo con jugo: el gusto suma. Con jugo van 18 g de jugo y 150 g de agua.
 - **Para qué sirve:** retiene humedad y frena la cristalización. Endulza un 30 % más que el azúcar, así que al reemplazar conviene no pasarse.

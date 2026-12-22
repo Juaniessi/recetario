@@ -69,6 +69,10 @@ ingredientes:
         cantidad: 85
         unidad: g
         nota: es el mismo vaso que la salsa de tomate (100 ml de azúcar pesan unos 85 g)
+        alternativa:
+          nombre: azúcar mascabo
+          cantidad: 85
+          unidad: g
       - id: vinagre
         nombre: Vinagre de alcohol
         cantidad: 150
@@ -107,6 +111,7 @@ ingredientes:
 ## Notas
 
 - **La proporción es lo que importa:** 1 de salsa de tomate, 1 de azúcar, 1 de agua y 1½ de vinagre, medidos con el mismo vaso. En la receta está pasada a mililitros con un vaso de 100 ml; si querés más o menos salsa, escalá.
+- **Azúcar mascabo:** puede ir en lugar del azúcar, pesado y no con el vaso. La salsa sale más oscura y con gusto a melaza. Sin probar todavía.
 - Lo que se evapora en esos 5 o 6 minutos no es alcohol, aunque en el video lo llamen así: es el ácido del vinagre, que es volátil y es lo que pica en la nariz. Si la apurás, la salsa queda punzante.
 - El pollo va a la salsa al final y se sirve ya: si se queda en la salsa, la tempura se ablanda.
 - En el local lo sirven sobre arroz con huevo y verdeo, «una buena base».

@@ -47,6 +47,7 @@ ingredientes:
         nombre: Azúcar común
         cantidad: 35
         unidad: g
+        nota: no uses mascabo, tapa el coco y el limón
         funcion: dulzor
       - id: trehalosa
         nombre: Trehalosa
@@ -122,6 +123,7 @@ ingredientes:
 
 ## Notas
 
+- **No va azúcar mascabo, solo blanca.** El gusto a melaza tapa el coco y el limón, que son suaves, y la paleta deja de ser blanca.
 - La receta original no es «de tres ingredientes»: sin trehalosa, glucosa y xantana no funciona.
 - La trehalosa es difícil de conseguir en Argentina. Si va dextrosa, va bastante menos (ver la alternativa en los ingredientes), porque congela casi el doble por gramo.
 - Xantana: no pasar del máximo; arriba queda elástica. El agar **no** sirve acá (pide hervor, gel quebradizo, sinéresis). Alternativas: gelatina sin sabor 5 g, guar 3 g, garrofín.

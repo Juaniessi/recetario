@@ -27,6 +27,7 @@ ingredientes:
         nombre: Azúcar
         cantidad: 140
         unidad: g
+        nota: no uses mascabo, tapa la frutilla y apaga el color
       - id: agua
         nombre: Agua, para el almíbar
         cantidad: 140
@@ -73,6 +74,7 @@ ingredientes:
 
 ## Notas
 
+- **No va azúcar mascabo, solo blanca.** El gusto a melaza tapa la frutilla y el rosado queda amarronado.
 - **Bavarich** es como le dice la hija menor de Juan. Queda acá para no olvidarlo.
 - En el video usa un molde con agujero en el medio, «tamaño familiar», que parece más grande que 20 cm: queda un bavarois más bajo. Para escalar a otro molde, «Molde o fuente».
 - La gelatina siempre se hidrata en agua fría, 5 veces su peso. Para que se haga líquida alcanza con unos segundos de microondas: si hierve, pierde fuerza.

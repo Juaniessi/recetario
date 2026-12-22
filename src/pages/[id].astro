@@ -232,7 +232,7 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
                 {i.alternativa && (
                   <span class="extra">o <Fragment set:html={htmlCantidad(i.alternativa.cantidad, i.alternativa.unidad, true, todos.indexOf(i))} /> de {i.alternativa.nombre}</span>
                 )}
-                {i.nota && <span class="extra">{i.nota}</span>}
+                {i.nota && <span class:list={['extra', { cuidado: /^no uses /i.test(i.nota) }]}>{i.nota}</span>}
                 {i.funcion && <span class="extra">Para qué: {i.funcion}</span>}
                 </span>
               </span>

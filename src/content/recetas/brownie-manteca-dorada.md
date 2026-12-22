@@ -49,10 +49,15 @@ ingredientes:
         nombre: Azúcar rubia
         cantidad: 150
         unidad: g
+        alternativa:
+          nombre: azúcar mascabo
+          cantidad: 150
+          unidad: g
       - id: blanca
         nombre: Azúcar blanca
         cantidad: 150
         unidad: g
+        nota: no uses mascabo en esta, es la que cuida la costra brillante
       - id: vainilla
         nombre: Esencia de vainilla
         cantidad: 10
@@ -88,6 +93,7 @@ ingredientes:
 
 ## Notas
 
+- **Azúcar mascabo:** puede ir en lugar de la rubia, gramo por gramo. Suma gusto a caramelo y melaza. La blanca queda como está, para cuidar la costra brillante. Sin probar todavía.
 - **Comparada con el brownie húmedo** (mismo molde): más manteca (+46 %), más azúcar (+20 %), más chocolate y cacao, menos huevo (−14 %) y menos harina (−25 %). Tiene que salir más denso, más húmedo y más dulce, y con gusto a manteca tostada. Da unos 1.020 g de masa contra 920 (la «Masa total» del sitio dice 1.065 porque cuenta la manteca antes de dorarla), así que sale un poco más alto.
 - **La sal va con los huevos, no con la harina.** La harina se une con espátula y lo justo, así que lo que entra con ella no se reparte parejo: en la primera prueba había partes más saladas que otras. Batida con los huevos y el azúcar, la sal se disuelve toda.
 - **Que no se corte:** con tanta grasa y menos huevo, si la mezcla de chocolate está caliente cuando va a los huevos, puede quedar aceitoso. Tiene que estar tibia.

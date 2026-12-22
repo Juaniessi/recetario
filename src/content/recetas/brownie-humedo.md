@@ -57,6 +57,10 @@ ingredientes:
         nombre: Azúcar, mitad blanca y mitad rubia
         cantidad: 250
         unidad: g
+        alternativa:
+          nombre: azúcar mascabo, en lugar de la mitad rubia
+          cantidad: 125
+          unidad: g
       - id: harina
         nombre: Harina 0000 común (no leudante)
         cantidad: 80
@@ -76,6 +80,7 @@ ingredientes:
 
 ## Notas
 
+- **Azúcar mascabo:** puede ir en lugar de la mitad rubia, gramo por gramo. La mitad blanca queda, para cuidar la costra brillante. Sin probar todavía.
 - **Escalá por huevos enteros**: romper un huevo y usar una parte desperdicia. Con «Por huevos» ponés cuántos tenés y recalcula el resto; mejor todavía, rompelos, pesalos y usá ese peso en «Un ingrediente».
 - **La superficie con burbujitas** viene del aire del batido de huevos con azúcar. Es estético, no es un error. Se evita golpeando el molde antes de hornear y no dejando la masa esperar.
 - Si el molde es de vidrio o de chapa oscura, bajá a 160 °C.

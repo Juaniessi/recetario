@@ -50,6 +50,10 @@ ingredientes:
         nombre: Azúcar (o endulzante a gusto)
         cantidad: 12
         unidad: g
+        alternativa:
+          nombre: azúcar mascabo
+          cantidad: 12
+          unidad: g
       - id: ralladura
         nombre: Ralladura de cáscara de mandarina
         cantidad: 2
@@ -68,6 +72,7 @@ Método «muffin»: primero todo lo húmedo, la harina al final.
 
 ## Notas
 
+- **Azúcar mascabo:** puede ir en lugar del azúcar, gramo por gramo. Es poca cantidad: se nota apenas en el color y el gusto. Sin probar todavía.
 - Rallá solo la parte de color de la cáscara. La parte blanca amarga.
 - La integral absorbe más líquido que la leudante, así que esta masa sale más espesa que la salada. Si queda densa o poco crocante, sumá un chorrito de leche; no toques la harina.
 

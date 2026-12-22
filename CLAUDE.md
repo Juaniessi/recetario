@@ -176,6 +176,10 @@ dos versiones.
   `{rinde}` da lo que rinde. Un `{id}` que no existe corta la compilación.
   Los `id` van solo con minúsculas, números y guiones: `agua-gelatina`, no
   `agua_gelatina`.
+- **Todo azúcar dice si va mascabo** (Juan, 22/12/2026: lo prefieren, y es fácil creer que
+  cualquier azúcar sirve). Si va, `alternativa` con el mismo peso; si no conviene, `nota: no uses
+  mascabo, …` en el ingrediente. En los dos casos, también una línea en Notas. Cuándo sí y cuándo
+  no: `COMO-AGREGAR-RECETA.md`. Lo controla `npm test`.
 - Para que se pueda escalar por molde o fuente, la receta lleva `molde`
   (`forma: rectangular` con `ancho` y `largo`, o `forma: redondo` con
   `diametro`, en cm).

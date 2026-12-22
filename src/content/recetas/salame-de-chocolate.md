@@ -51,6 +51,7 @@ ingredientes:
     lista:
       - nombre: Azúcar impalpable
         texto: para rebozar
+        nota: no uses mascabo, tiene que ser un polvo blanco y seco
 ---
 
 ## Procedimiento
@@ -65,6 +66,7 @@ ingredientes:
 
 ## Notas
 
+- **No va azúcar mascabo, solo impalpable.** El rebozado blanco es lo que lo hace parecer un salame, y el mascabo es oscuro y húmedo: se pega en grumos.
 - **Lo crocante es a gusto.** La autora nombra otras opciones: solo galletitas; con malvaviscos, al estilo rocky road; con pistachos o con pecanas.
 - La autora lo propone como regalo de Navidad, envuelto en el mismo papel.
 

@@ -187,6 +187,9 @@ button, input, select { font: inherit; color: inherit; }
 .ingredientes input[type='checkbox'] { width: 22px; height: 22px; margin-top: 3px; flex: none; accent-color: var(--ok); }
 .ingredientes .cant { font-weight: 700; white-space: nowrap; }
 .ingredientes .extra { display: block; font-size: 0.88rem; color: var(--suave); }
+/* Las notas que empiezan con «no uses»: que no se pasen de largo. */
+.ingredientes .cuidado { color: #b3261e; font-weight: 600; }
+.ingredientes .cuidado::before { content: '✕ '; }
 .ingredientes input:checked + span { opacity: 0.45; text-decoration: line-through; }
 .opcional { font-size: 0.75rem; border: 1px solid var(--borde); border-radius: 8px; padding: 0 6px; color: var(--suave); margin-left: 4px; }
 .cant.fija::after { content: ' · fijo'; font-weight: 400; font-size: 0.75rem; color: var(--suave); }

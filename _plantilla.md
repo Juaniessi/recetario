@@ -36,6 +36,14 @@ ingredientes:
           nombre: huevo
           plural: huevos
           gramos: 50
+      - id: azucar
+        nombre: Azúcar
+        cantidad: 100
+        unidad: g
+        alternativa:         # todo azúcar dice si va mascabo: así si va, o con
+          nombre: azúcar mascabo   # «nota: no uses mascabo, …» si no conviene
+          cantidad: 100      # gramo por gramo
+          unidad: g
       - nombre: Sal
         cantidad: [1, 2]     # rango
         unidad: g
@@ -57,6 +65,8 @@ ingredientes:
 2. Cortá en {rinde}.
 
 ## Notas
+
+- **Azúcar mascabo:** si va o no, y qué cambia.
 
 ## Cambios respecto de la original
 

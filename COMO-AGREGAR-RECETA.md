@@ -73,6 +73,40 @@ para la masa total y el % sobre la harina. Los líquidos que hay y cuánto pesa 
 están en `src/lib/densidad.ts`. Son valores habituales: el puré de tomate y la esencia
 de vainilla cambian según la marca.
 
+## El azúcar: siempre decir si va mascabo
+
+En casa prefieren el mascabo, y es fácil creer que cualquier azúcar da lo mismo (Juan,
+22/12/2026). Entonces **todo ingrediente que sea azúcar dice si se puede cambiar por mascabo**,
+y las Notas lo explican. `npm test` lo controla, y sin eso no se sube desde la PC.
+
+Si va, como opción al lado, con su peso (que también escala):
+
+```yaml
+      - id: azucar
+        nombre: Azúcar
+        cantidad: 105
+        unidad: g
+        alternativa:
+          nombre: azúcar mascabo
+          cantidad: 105
+          unidad: g
+```
+
+Si no conviene, en el ingrediente (`nota: no uses mascabo, tapa la frutilla`; lo que empieza con
+«no uses» sale en rojo) y en las Notas
+(«**No va azúcar mascabo, solo blanca.**» y por qué).
+
+- **Equivalencia: gramo por gramo**, sin tocar los líquidos. El mascabo trae poca agua: entre 1,45
+  y 6,8 % medido en Filipinas, 2,74 % para el azúcar integral en grano (no se encontraron análisis
+  de marcas argentinas). En 100 g son unos 3 g.
+- **Lo que cambia es el gusto** (melaza, caramelo casi quemado), el color y la ternura.
+- **Va bien** con chocolate, manteca tostada, frutos secos, especias, panes dulces, salsas oscuras.
+- **No conviene** con frutas o sabores suaves, en lo que tiene que quedar blanco, en merengues y
+  caramelo en seco, ni en jarabes neutros. Donde el azúcar batido con huevo da la costra
+  brillante (brownies), se cambia solo la parte rubia.
+- Es criterio de cocina hasta que Juan lo pruebe: la nota dice «Sin probar todavía», y se saca
+  cuando haya una prueba.
+
 ## Panes y masas: el % sobre la harina
 
 En una receta de panes o masas, cada harina y cada cosa que aporta líquido lleva

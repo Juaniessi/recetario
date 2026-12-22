@@ -20,6 +20,7 @@ ingredientes:
         nombre: Azúcar
         cantidad: 290
         unidad: g
+        nota: no uses mascabo, en el caramelo en seco se quema
       - id: crema
         nombre: Crema de leche (39 % de grasa), bien caliente
         cantidad: 175
@@ -46,6 +47,7 @@ ingredientes:
 
 ## Notas
 
+- **No va azúcar mascabo, solo blanca.** En el caramelo en seco la melaza se quema antes de que el azúcar llegue a caramelo, y amarga. Además ya es oscura, así que no se ve cuándo está el punto.
 - **Por qué se monta:** la grasa de la manteca y de la crema, ya fría, atrapa aire al batir, igual que una crema chantilly. Queda firme y no se escapa de la torta, pero se deshace en la boca.
 - La crema tiene que estar caliente: fría, el caramelo se endurece de golpe y se hacen grumos.
 

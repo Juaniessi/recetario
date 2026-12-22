@@ -60,6 +60,10 @@ ingredientes:
         nombre: Azúcar
         cantidad: 105
         unidad: g
+        alternativa:
+          nombre: azúcar mascabo
+          cantidad: 105
+          unidad: g
       - id: miel
         nombre: Miel
         en_la_masa: miel
@@ -100,6 +104,7 @@ ingredientes:
       - nombre: Azúcar impalpable, o la glasa crocante de las notas
         texto: a gusto
         opcional: true
+        nota: no uses mascabo, tiene que ser un polvo blanco y fino
 ---
 
 ## Procedimiento
@@ -134,6 +139,7 @@ ingredientes:
 - **La batidora:** el gancho es el accesorio para amasar; el batidor de alambre no va. La receta da unos 1,4 kg de masa con relleno. Si el motor se calienta, parar 5 o 10 minutos. Antes de duplicarla, fijarse si entra.
 - **La harina tiene que ser de fuerza:** la masa lleva 36 % de manteca. Con 0000, el video recomienda no pasar de 20 % de manteca ni de 50 % de líquido.
 - **La temperatura del centro:** cerca de 90 °C es la del video. Cuenta que algunos usan 74 o 75 °C, pero para otro tipo de pan dulce, más cargado de frutos.
+- **Azúcar mascabo:** puede ir en la masa en lugar del azúcar, gramo por gramo y sin tocar la leche: trae unos 3 g de agua, que en 500 g de harina no se notan. La miga sale más oscura y con gusto a melaza. Sin probar todavía.
 - **Naranjas confitadas:** hervir las cáscaras desde agua fría con un poco de sal, colar y enfriar. Repetir de 7 a 15 veces, hasta que no amarguen. Después, cocinarlas en almíbar de partes iguales de agua y azúcar hasta que estén tiernas, y secarlas en una rejilla. Sale de [otro video del mismo autor](https://www.youtube.com/watch?v=ykbqFslth9A).
 - **Glasa crocante**, sin cantidades porque el video no las da: clara de huevo, almidón de maíz, harina de almendras, azúcar y cacao, mezclados hasta que caiga despacio. Se pone sobre el pan ya leudado, unos 50 g en uno de medio kilo, con azúcar impalpable por encima, y va al horno así.
 
