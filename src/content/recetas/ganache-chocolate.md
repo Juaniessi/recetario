@@ -23,6 +23,7 @@ ingredientes:
         nombre: Crema de leche (mínimo 30 % grasa)
         cantidad: 200
         unidad: ml
+        liquido: crema
       - id: manteca
         nombre: Manteca
         cantidad: 20

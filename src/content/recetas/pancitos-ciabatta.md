@@ -25,6 +25,7 @@ ingredientes:
         en_la_masa: agua
         cantidad: 432
         unidad: ml
+        liquido: agua
       - id: levadura
         nombre: Levadura seca instantánea
         cantidad: 5
@@ -34,6 +35,7 @@ ingredientes:
         en_la_masa: aceite
         cantidad: 15
         unidad: ml
+        liquido: aceite-de-oliva
       - id: miel
         nombre: Miel
         en_la_masa: miel

@@ -23,6 +23,7 @@ ingredientes:
         en_la_masa: agua
         cantidad: 300
         unidad: ml
+        liquido: agua
       - id: levadura
         nombre: Levadura seca instantánea
         cantidad: 4.5
@@ -32,6 +33,7 @@ ingredientes:
         en_la_masa: aceite
         cantidad: 15
         unidad: ml
+        liquido: aceite-de-oliva
       - id: harina
         nombre: Harina panadera
         en_la_masa: harina

@@ -162,6 +162,10 @@ dos versiones.
 ## Reglas del formato (las que más se olvidan)
 
 - **Gramos y mililitros siempre**, también el huevo (`unidad_natural`, 50 g = 1).
+- **Lo que va en ml lleva `liquido`** (`agua`, `leche`, `aceite-de-oliva`…): el sitio
+  muestra al lado cuántos gramos son, porque Juan pesa todo (22/12/2026). La lista y las
+  densidades están en `src/lib/densidad.ts`; si falta un líquido, se agrega ahí con una
+  fuente. Sin `liquido` no compila.
 - **Las cantidades dentro de los pasos van como `{id}`**, nunca un número fijo.
   `{rinde}` da lo que rinde. Un `{id}` que no existe corta la compilación.
   Los `id` van solo con minúsculas, números y guiones: `agua-gelatina`, no

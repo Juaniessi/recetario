@@ -24,6 +24,7 @@ ingredientes:
         en_la_masa: agua
         cantidad: 200
         unidad: ml
+        liquido: agua
       - id: sal
         nombre: Sal fina
         cantidad: 7

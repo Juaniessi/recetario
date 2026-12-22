@@ -56,6 +56,23 @@ manda un mail. El error dice qué archivo y qué campo. Los más comunes:
   respecto de la original**, **Registro de pruebas**, **Pendiente**. Las que no
   hagan falta se sacan.
 
+## Lo que va en ml: sus gramos al lado
+
+Debajo de `unidad: ml` va `liquido`, que dice qué es:
+
+```yaml
+      - id: aceite
+        nombre: Aceite de oliva
+        cantidad: 15
+        unidad: ml
+        liquido: aceite-de-oliva
+```
+
+El sitio muestra solo «15 ml = 14 g», en la lista y en los pasos, y usa esos gramos
+para la masa total y el % sobre la harina. Los líquidos que hay y cuánto pesa cada uno
+están en `src/lib/densidad.ts`. Son valores habituales: el puré de tomate y la esencia
+de vainilla cambian según la marca.
+
 ## Panes y masas: el % sobre la harina
 
 En una receta de panes o masas, cada harina y cada cosa que aporta líquido lleva

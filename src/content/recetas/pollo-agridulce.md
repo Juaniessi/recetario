@@ -58,10 +58,12 @@ ingredientes:
         nombre: Salsa de tomate (puré)
         cantidad: 100
         unidad: ml
+        liquido: pure-de-tomate
       - id: agua
         nombre: Agua
         cantidad: 100
         unidad: ml
+        liquido: agua
       - id: azucar
         nombre: Azúcar
         cantidad: 85
@@ -71,6 +73,7 @@ ingredientes:
         nombre: Vinagre de alcohol
         cantidad: 150
         unidad: ml
+        liquido: vinagre-de-alcohol
       - id: fecula-salsa
         nombre: Fécula de maíz
         cantidad: 10
@@ -80,6 +83,7 @@ ingredientes:
         nombre: Agua fría, para disolver la fécula
         cantidad: 30
         unidad: ml
+        liquido: agua
   - grupo: Para terminar
     fuera_de_la_masa: true
     lista:

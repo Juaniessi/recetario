@@ -22,11 +22,13 @@ ingredientes:
         nombre: Leche Las Tres Niñas deslactosada
         cantidad: 400
         unidad: ml
+        liquido: leche
         funcion: base líquida; la lactosa ya hidrolizada endulza y baja el punto de congelación
       - id: crema
         nombre: Crema de leche 35 % grasa
         cantidad: 50
         unidad: ml
+        liquido: crema
         funcion: cremosidad
       - id: untable
         nombre: Untable Pehuenut

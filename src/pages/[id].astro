@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import AnotarPrueba from '../components/AnotarPrueba.astro';
 import { leerArbol, nombreDeRama, colorDeRama } from '../lib/categorias.ts';
 import { panadero, pct, textos, type Parte } from '../lib/panadero.ts';
-import { ETIQUETAS, etiquetaIngrediente, htmlIngrediente, htmlCantidad, htmlUnidadNatural, reemplazarCantidades } from '../lib/receta.ts';
+import { ETIQUETAS, etiquetaIngrediente, htmlIngrediente, htmlPeso, htmlCantidad, htmlUnidadNatural, reemplazarCantidades } from '../lib/receta.ts';
 import { numero, masaTotal, pesoEnMasa, cantidad, unidades } from '../lib/escala.ts';
 
 export async function getStaticPaths() {
@@ -57,7 +57,7 @@ const modos: string[][] = [
   r.rinde && ['rinde', 'Lo que rinde'],
   pesables.length > 0 && ['numero', 'Un número'],
 ].filter((m) => m !== undefined && m !== false);
-const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionales', ...masa.fuera.map((g) => `sin «${g}»`)]
+const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»`)]
   .filter(Boolean)
   .join(', ');
 ---
@@ -224,7 +224,7 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
             <label>
               <input type="checkbox" />
               <span class="fila">
-                {i.cantidad !== undefined && <span class="peso" set:html={htmlIngrediente(i, todos.indexOf(i))} />}
+                {i.cantidad !== undefined && <span class="peso" set:html={htmlPeso(i, todos.indexOf(i))} />}
                 {pan?.porOrden.has(todos.indexOf(i)) && <span class="pan" data-pan={todos.indexOf(i)}>{Array.isArray(i.cantidad) && '≈ '}{pct(pan.porOrden.get(todos.indexOf(i)) ?? 0)}</span>}
                 <span class="producto">
                 {i.nombre}

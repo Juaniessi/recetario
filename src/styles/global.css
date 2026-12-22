@@ -263,3 +263,13 @@ button, input, select { font: inherit; color: inherit; }
 .hidratacion p { margin: 0; font-size: 0.95rem; line-height: 1.4; }
 .hidratacion p > span { color: var(--suave); }
 .ingredientes .cant.fija { white-space: normal; }
+
+/* Lo que va en ml: los gramos en negrita, como el resto, y los ml al lado, más suaves. */
+.peso .ml, .peso .ml .cant { font-weight: 400; color: var(--suave); }
+.peso .ml .cant.fija::after { content: none; }
+.cuerpo .en-gramos { white-space: nowrap; }
+@media (max-width: 560px) {
+  .peso { display: flex; flex-direction: column-reverse; align-items: flex-end; }
+  .peso .ml { font-size: 0.85rem; line-height: 1.3; }
+  .peso .igual { display: none; }
+}

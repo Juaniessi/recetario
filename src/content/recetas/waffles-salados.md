@@ -56,6 +56,7 @@ ingredientes:
         nombre: Leche
         cantidad: 180
         unidad: ml
+        liquido: leche
   - grupo: Si después del reposo sigue muy líquida
     fuera_de_la_masa: true
     aclaracion: Probá primero un waffle antes de corregir toda la tanda.

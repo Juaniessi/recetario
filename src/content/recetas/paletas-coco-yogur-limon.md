@@ -28,12 +28,14 @@ ingredientes:
         nombre: Agua caliente (70–75 °C)
         cantidad: 600
         unidad: ml
+        liquido: agua
   - grupo: Base
     lista:
       - id: leche-de-coco
         nombre: Leche de coco colada
         cantidad: 350
         unidad: ml
+        liquido: leche-de-coco
         nota: exactos
         funcion: grasa y sabor a coco
       - id: yogur
@@ -76,6 +78,7 @@ ingredientes:
         nombre: Jugo de limón
         cantidad: 50
         unidad: ml
+        liquido: jugo-de-limon
         funcion: acidez
       - id: ralladura
         nombre: Ralladura de limón

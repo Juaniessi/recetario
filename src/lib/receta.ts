@@ -1,5 +1,6 @@
 // Armado de la página de una receta, al compilar.
 import type { CollectionEntry } from 'astro:content';
+import { enGramos } from './densidad.ts';
 import { cantidad, rinde, unidades, type Cantidad } from './escala.ts';
 
 // Los tipos salen del esquema de src/content.config.ts: no se escriben dos veces.
@@ -27,6 +28,21 @@ export function htmlIngrediente(ing: Ingrediente, orden: number): string {
   return htmlCantidad(ing.cantidad, ing.unidad, ing.escala, orden);
 }
 
+// Lo que va en ml, en gramos: "" si ya está en gramos.
+function htmlGramos(ing: Ingrediente, orden: number): string {
+  if (ing.cantidad === undefined || ing.unidad !== 'ml') return '';
+  const g = (v: number) => enGramos(v, ing.unidad, ing.liquido);
+  const base: Cantidad = Array.isArray(ing.cantidad) ? [g(ing.cantidad[0]), g(ing.cantidad[1])] : g(ing.cantidad);
+  return htmlCantidad(base, 'g', ing.escala, orden);
+}
+
+// La columna Peso de la lista: "150 g", o "15 ml = 14 g".
+export function htmlPeso(ing: Ingrediente, orden: number): string {
+  const gramos = htmlGramos(ing, orden);
+  const tal = htmlIngrediente(ing, orden);
+  return gramos ? `<span class="ml">${tal}<span class="igual"> = </span></span>${gramos}` : tal;
+}
+
 // "≈ 3,5 huevos", que el script de la página recalcula al escalar.
 export function htmlUnidadNatural(ing: Ingrediente, orden: number): string {
   const u = ing.unidad_natural;
@@ -46,7 +62,8 @@ export function reemplazarCantidades(html: string, receta: Receta, archivo: stri
     }
     const orden = todos.findIndex((i) => i.id === id);
     if (orden === -1) throw new Error(`${archivo}: un paso usa {${id}} y no hay ningún ingrediente con «id: ${id}».`);
-    return htmlIngrediente(todos[orden], orden);
+    const gramos = htmlGramos(todos[orden], orden);
+    return htmlIngrediente(todos[orden], orden) + (gramos && ` <span class="en-gramos">(${gramos})</span>`);
   });
 }
 

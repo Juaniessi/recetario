@@ -28,6 +28,7 @@ No hay backend ni base de datos: el escalado y los filtros corren en el navegado
 | `src/components/AnotarPrueba.astro` | El formulario «Anotar una prueba», al final de cada receta |
 | `src/lib/pedido.ts` | El pedido que va por GitHub: armarlo, revisarlo y escribirlo en la receta |
 | `scripts/aplicar-pedido.ts`, `.github/workflows/pedidos.yml` | Lo que corre GitHub cuando Juan aprueba un pedido |
+| `src/lib/densidad.ts` | Cuánto pesa cada líquido, para pasar los ml a gramos |
 | `src/lib/panadero.ts` | El % sobre la harina y la hidratación de panes y masas |
 | `src/lib/dom.ts` | Buscar elementos en la página sabiendo qué son |
 | `src/lib/receta.ts` | Reemplaza `{id}` en los pasos por la cantidad escalable; un `{id}` inexistente corta la compilación |
@@ -145,6 +146,8 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
 - **% sobre la harina e hidratación** en las ocho recetas de panes y masas (pedido de
   Juan). Van dos números: la hidratación (solo agua) y los líquidos en total, con el
   aceite, que es como la recordaba él.
+- **Los ml, también en gramos** (pedido de Juan, que pesa todo): «15 ml = 14 g» en la
+  lista y en los pasos. La masa total y el % sobre la harina ya no cuentan 1 ml como 1 g.
 - **Ingredientes en columnas** (pedido de Juan): Peso, % harina, Ingrediente y Ajuste,
   alineadas entre filas con `subgrid`. En el celular el % va debajo del peso.
 - **«Anotar una prueba»**: Juan completa el formulario en el celular, se abre GitHub

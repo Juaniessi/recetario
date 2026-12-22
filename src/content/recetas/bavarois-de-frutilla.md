@@ -31,6 +31,7 @@ ingredientes:
         nombre: Agua, para el almíbar
         cantidad: 140
         unidad: ml
+        liquido: agua
       - id: gelatina
         nombre: Gelatina sin sabor
         cantidad: 18
@@ -39,6 +40,7 @@ ingredientes:
         nombre: Agua fría, para hidratar la gelatina
         cantidad: 90
         unidad: ml
+        liquido: agua
       - id: crema
         nombre: Crema de leche, bien fría
         cantidad: 560
@@ -54,6 +56,7 @@ ingredientes:
         nombre: Jugo de naranja, recién exprimido
         cantidad: 400
         unidad: ml
+        liquido: jugo-de-naranja
 ---
 
 ## Procedimiento

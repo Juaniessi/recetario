@@ -1,4 +1,5 @@
 // Cuentas del escalado. Sin DOM: se usan en la página y en los tests.
+import { enGramos, type Liquido } from './densidad.ts';
 
 // Una cantidad de la receta: un número o un rango [desde, hasta].
 export type Cantidad = number | [number, number];
@@ -11,7 +12,7 @@ export type Molde =
 export interface GrupoDeMasa {
   grupo?: string;
   fuera_de_la_masa?: boolean;
-  lista: { cantidad?: Cantidad; unidad?: string; escala: boolean; opcional: boolean }[];
+  lista: { cantidad?: Cantidad; unidad?: string; liquido?: Liquido; escala: boolean; opcional: boolean }[];
 }
 
 // Redondeo de cocina: un decimal debajo de 10, enteros arriba.
@@ -77,31 +78,28 @@ export function porcentaje(valor: number): string {
   return `${valor < 0 ? '−' : '+'}${numero(Math.abs(valor))} %`;
 }
 
-// Lo que un ingrediente suma a la masa: 0 si no cuenta.
+// Lo que un ingrediente suma a la masa, en gramos: 0 si no cuenta.
 export function pesoEnMasa(g: GrupoDeMasa, i: GrupoDeMasa['lista'][number]): number {
   if (g.fuera_de_la_masa || i.cantidad === undefined || !i.escala || i.opcional) return 0;
-  return Array.isArray(i.cantidad) ? (i.cantidad[0] + i.cantidad[1]) / 2 : i.cantidad;
+  return enGramos(Array.isArray(i.cantidad) ? (i.cantidad[0] + i.cantidad[1]) / 2 : i.cantidad, i.unidad, i.liquido);
 }
 
 // Masa total de la receta: lo que tiene cantidad y escala, sin opcionales ni
-// grupos marcados fuera_de_la_masa. Los ml se cuentan como g (aproximado);
-// un rango cuenta por su punto medio.
+// grupos marcados fuera_de_la_masa. Los ml cuentan por lo que
+// pesan y un rango, por su punto medio.
 export function masaTotal(ingredientes: GrupoDeMasa[]) {
   let total = 0;
   const fuera: string[] = [];
-  let hayMl = false;
   for (const g of ingredientes) {
     if (g.fuera_de_la_masa) {
       fuera.push(g.grupo ?? 'un grupo');
       continue;
     }
     for (const i of g.lista) {
-      const peso = pesoEnMasa(g, i);
-      total += peso;
-      if (peso && i.unidad === 'ml') hayMl = true;
+      total += pesoEnMasa(g, i);
     }
   }
-  return { total, fuera, hayMl };
+  return { total, fuera };
 }
 
 // Acepta "2,25" y "2.25". Devuelve null si no es un número positivo.

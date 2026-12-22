@@ -4,6 +4,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { idsValidos } from './lib/categorias.ts';
+import { GRAMOS_POR_ML, type Liquido } from './lib/densidad.ts';
 import { EN_LA_MASA, type EnLaMasa } from './lib/panadero.ts';
 
 const RAMAS = idsValidos();
@@ -26,6 +27,8 @@ const ingrediente = z
     nombre: z.string(),
     cantidad: cantidad.optional(),
     unidad: unidad.optional(),
+    // Lo que va en ml dice qué líquido es: de ahí sale cuánto pesa.
+    liquido: z.enum(Object.keys(GRAMOS_POR_ML) as [Liquido, ...Liquido[]]).optional(),
     texto: z.string().optional(), // para lo que no se pesa: "de 1 limón"
     escala: z.boolean().default(true),
     opcional: z.boolean().default(false),
@@ -35,7 +38,7 @@ const ingrediente = z
     nota: z.string().optional(),
     funcion: z.string().optional(),
     alternativa: z
-      .object({ nombre: z.string(), cantidad: cantidad, unidad: unidad })
+      .object({ nombre: z.string(), cantidad: cantidad, unidad: z.literal('g', { error: 'la alternativa va en gramos' }) })
       .optional(),
     // Lo que se cuenta entero: el huevo. Habilita «escalar por huevos».
     unidad_natural: z
@@ -47,6 +50,9 @@ const ingrediente = z
   })
   .refine((i) => i.cantidad === undefined || i.unidad !== undefined, {
     message: 'si tiene cantidad, tiene que tener unidad (g o ml)',
+  })
+  .refine((i) => i.unidad !== 'ml' || i.liquido !== undefined, {
+    message: `lo que va en ml lleva «liquido», para saber cuánto pesa: ${Object.keys(GRAMOS_POR_ML).join(', ')}`,
   });
 
 const molde = z.discriminatedUnion('forma', [

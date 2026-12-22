@@ -53,6 +53,7 @@ ingredientes:
         en_la_masa: agua
         cantidad: [80, 110]
         unidad: ml
+        liquido: agua
         nota: estimación; la original dice «cantidad necesaria». Agregala de a poco hasta que la masa quede blanda y no se pegue
   - grupo: Para freír
     fuera_de_la_masa: true

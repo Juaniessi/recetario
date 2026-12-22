@@ -57,6 +57,7 @@ ingredientes:
         nombre: Esencia de vainilla
         cantidad: 10
         unidad: ml
+        liquido: esencia-de-vainilla
       - id: harina
         nombre: Harina 0000 común (no leudante)
         cantidad: 60

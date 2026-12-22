@@ -24,12 +24,12 @@ test('quiero usar 700 g de harina: el huevo pasa a 1.531 g', () => {
   assert.equal(cantidad(175, f, 'g'), '1.531 g');
 });
 
-test('los grupos fuera de la masa no suman, los rangos cuentan por el medio, los ml como g', () => {
+test('los grupos fuera de la masa no suman, los rangos cuentan por el medio', () => {
   const r = masaTotal([
-    { lista: [ing(400, { unidad: 'ml' }), ing([10, 20])] },
+    { lista: [ing(400), ing([10, 20])] },
     { grupo: 'Corrección', fuera_de_la_masa: true, lista: [ing(96)] },
   ]);
-  assert.deepEqual(r, { total: 415, fuera: ['Corrección'], hayMl: true });
+  assert.deepEqual(r, { total: 415, fuera: ['Corrección'] });
 });
 
 test('por huevos: 4 huevos de 50 g sobre 175 g', () => {

@@ -45,6 +45,7 @@ ingredientes:
         nombre: Leche
         cantidad: 180
         unidad: ml
+        liquido: leche
       - id: azucar
         nombre: Azúcar (o endulzante a gusto)
         cantidad: 12
