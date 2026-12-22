@@ -45,7 +45,7 @@ ingredientes:
       - id: huevo
         nombre: Huevos fríos, pesados sin cáscara
         en_la_masa: huevo
-        cantidad: 150
+        cantidad: 200
         unidad: g
         unidad_natural:
           nombre: huevo
