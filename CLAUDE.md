@@ -60,44 +60,51 @@ Qué leer, según lo que haya que hacer:
    `http://localhost:4321/recetario/<archivo-sin-.md>/`. La vista previa muestra
    lo último compilado: correr `npm run build` antes. Revisar que los pasos se
    lean bien con las cantidades reemplazadas.
-5. **Subir, solo si Juan lo pide** (ver abajo).
+5. **Subir** (ver abajo): con la receta aprobada por Juan y verificada, Claude
+   lanza la subida sin volver a preguntar, y Juan la autoriza en el navegador.
+   Si Juan dice que todavía no, se deja sin subir.
 
-## Subir: con el script, nunca con git a mano
+## Subir: lo hace Claude, y Juan autoriza en el navegador
 
-**Claude no hace `git commit` ni `git push` en este repo**, en ninguna PC.
-**Why:** que nada se publique sin que Juan lo apruebe, y que no quede una
-autorización de GitHub guardada en la PC. Se sube siempre con
-`subir-recetas.bat` (en Windows; en otro sistema, `node scripts/subir.mjs`):
+**Desde el 22/12/2026, a pedido de Juan, sube Claude** (como en la buba-app y en
+reparto-feriados). Antes tenía que responder él en la terminal. Lo que no cambió:
+**cada subida la autoriza Juan en el navegador y no queda ninguna autorización
+guardada en la PC.**
 
-1. Si se subió algo desde otra PC o desde la web de GitHub, lo trae primero.
-2. Muestra qué cambió, corre las pruebas y compila. Si algo está mal, frena.
-3. Pregunta «¿Subo estos cambios al sitio? (s/n)» y pide una línea que describa
-   el cambio.
-4. Hace el commit y el push: **se abre la ventana de GitHub**, Juan elige *Sign
-   in with your browser* y autoriza en el navegador.
-5. Borra la autorización de la PC, salga bien o mal. Además, desde el
-   14/12/2026 el script le pone a este repo `credential.credentialStore = none`:
-   el push no usa una autorización que haya dejado guardada otro repo de la PC
-   (pasó dos veces, y la subida salió sin preguntarle a Juan).
-6. Espera a que GitHub publique (uno o dos minutos) y dice «Listo».
+Se sube siempre con el script, no con `git push` suelto, porque el script revisa
+las recetas antes y borra las autorizaciones después:
 
-Cómo lo usa Claude:
+```
+node scripts/subir.mjs --mensaje "Pan dulce a maquina, sin masa madre"
+```
 
-- Probar sin subir: `node scripts/subir.mjs --prueba` (pasos 1 y 2).
-- Antes de subir, `git status --short` y contale a Juan qué va a subir: el
-  script sube **todo** lo que cambió en la carpeta.
-- Si la sesión tiene la herramienta `run_in_terminal` (la app de escritorio de
-  Claude): lanzar `subir-recetas.bat` **en la terminal de Juan**, nunca en el
-  Bash de Claude, y decirle que tiene que responder y autorizar. Si no la tiene
-  (Claude Code en una terminal), pedirle a Juan que le dé doble click al `.bat`
-  o que lo corra él. El script necesita que Juan escriba: Claude no puede
-  responderle.
-- **Nunca usuario y contraseña en la terminal**: GitHub no los acepta (ya pasó).
-- Si el push falla (se cerró la ventana de GitHub), el commit queda guardado en
-  la PC y la próxima vez que se abre el script lo sube. **No decirle a Juan que
-  está en el sitio sin verlo**: comprobar que la página responde
-  (`https://juaniessi.github.io/recetario/<archivo-sin-.md>/`) o leer el final
-  de la terminal.
+1. Antes, `git status --short`, y contale a Juan qué va: el script sube **todo**
+   lo que cambió en la carpeta.
+2. Correrlo **en la terminal de Juan** (`run_in_terminal`, pestaña nueva, con esta
+   carpeta como `cwd`). Desde el Bash de Claude falla: no puede abrir el
+   navegador. El mensaje va en castellano y **sin tildes ni eñes**, porque esa
+   herramienta solo acepta ASCII. Si la sesión no tiene esa herramienta, pedirle a
+   Juan que haga doble click en `subir-recetas.bat`, que pregunta antes de subir.
+3. Avisarle a Juan que se abrió el navegador y que autorice. **Eso lo hace
+   siempre él**: Claude no toca esa página ni escribe usuarios ni contraseñas.
+4. Leer la terminal hasta que diga «Listo».
+5. **Comprobar, siempre**, antes de decir que terminó:
+   - que la página responde: `https://juaniessi.github.io/recetario/<archivo-sin-.md>/`;
+   - que no quedó ninguna autorización, en PowerShell:
+     `cmdkey /list | Select-String github` no tiene que mostrar nada. Si
+     muestra algo, borrarlo y averiguar qué repo lo dejó.
+
+Lo que hace el script: trae lo que se haya subido desde otra PC, muestra qué
+cambió, corre las pruebas y compila (si algo está mal, frena), hace el commit y
+el push, borra las autorizaciones de GitHub que haya en Windows y espera a que se
+publique. En cada corrida le pone al repo `credential.credentialStore = none`,
+para que no use ni guarde ninguna: el 25/11 y el 14/12 la subida salió sin
+preguntarle a Juan, porque otro repo había dejado una guardada.
+
+- **No sacar** el `credentialStore = none` ni el borrado del final.
+- Probar sin subir: `node scripts/subir.mjs --prueba`.
+- Si el push falla (no se autorizó), el commit queda guardado en la PC y la
+  próxima corrida lo sube.
 
 ## Preparar otra PC (una sola vez)
 

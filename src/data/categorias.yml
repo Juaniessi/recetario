@@ -34,6 +34,8 @@
       nombre: Tortillas
     - id: pizzas
       nombre: Pizzas
+    - id: panes-dulces
+      nombre: Panes dulces
 
 - id: desayuno-y-merienda
   color: naranja

@@ -1,13 +1,18 @@
-// Sube al sitio los cambios del recetario. Lo abre subir-recetas.bat.
+// Sube al sitio los cambios del recetario. Hay dos maneras de usarlo:
+//
+// - Claude: node scripts/subir.mjs --mensaje "Pan dulce a maquina"
+//   No pregunta nada en la terminal: Juan solo autoriza en el navegador.
+// - Juan: doble click en subir-recetas.bat. Pregunta antes de subir.
 //
 // 0. Si se subió algo desde otra PC o desde la web de GitHub, lo trae primero.
 // 1. Muestra qué archivos cambiaron.
 // 2. Corre las pruebas y compila: si una receta tiene un error, frena acá.
-// 3. Pide confirmación, hace el commit y el push.
+// 3. Hace el commit y el push. El push abre el navegador para autorizar en GitHub.
+//    (Sin --mensaje, antes pide confirmación.)
 // 4. Este repo no usa ni guarda autorizaciones (credentialStore = none): cada
 //    subida pide autorizar. Y al terminar borra cualquier autorización de GitHub
-//    que haya dejado otro repo, así ningún otro programa
-//    (ni Claude) puede subir sin que Juan vuelva a autorizar en el navegador.
+//    que haya dejado otro repo, así nadie (ni Claude) puede volver a subir sin
+//    que Juan autorice en el navegador.
 // 5. Espera a que GitHub termine de publicar.
 //
 // «node scripts/subir.mjs --prueba» hace los pasos 1 y 2 y no sube nada.
@@ -20,6 +25,8 @@ const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 const REPO = 'Juaniessi/recetario';
 const SITIO = 'https://juaniessi.github.io/recetario/';
 const prueba = process.argv.includes('--prueba');
+const conMensaje = process.argv.includes('--mensaje');
+const mensajeDado = conMensaje ? (process.argv[process.argv.indexOf('--mensaje') + 1] ?? '').trim() : '';
 
 // Corre un comando en la carpeta del recetario. «ver» muestra la salida en pantalla.
 function correr(cmd, args, { ver = false, entrada } = {}) {
@@ -72,6 +79,10 @@ async function esperarPublicacion(sha) {
   }
   console.log('');
   return `GitHub sigue publicando. Mirá cómo va en https://github.com/${REPO}/actions`;
+}
+
+if (conMensaje && (!mensajeDado || mensajeDado.startsWith('--'))) {
+  salir('Falta el texto después de --mensaje. No se subió nada.');
 }
 
 // Que el Git Credential Manager de este repo no use ni guarde autorizaciones: así
@@ -136,27 +147,31 @@ if (prueba) {
   process.exit(0);
 }
 
-const rl = createInterface({ input: process.stdin, output: process.stdout });
 titulo('Subir');
-if ((await rl.question('¿Subo estos cambios al sitio? (s/n): ')).trim().toLowerCase() !== 's') {
+let nota = mensajeDado;
+if (!conMensaje) {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const sigue = (await rl.question('¿Subo estos cambios al sitio? (s/n): ')).trim().toLowerCase() === 's';
+  if (sigue && cambios.length) {
+    nota = (await rl.question('Una línea que describa el cambio (Enter para dejarla en blanco): ')).trim();
+  }
   rl.close();
-  salir('No se subió nada.');
+  if (!sigue) salir('No se subió nada.');
 }
 if (cambios.length) {
-  const nota = (await rl.question('Una línea que describa el cambio (Enter para dejarla en blanco): ')).trim();
-  const mensaje = nota || `Recetas: ${cambios.length} archivo(s) actualizado(s)`;
   git('add', '--all');
-  const commit = git('commit', '--quiet', '-m', mensaje);
-  if (!commit.ok) {
-    rl.close();
-    salir(`No se pudo guardar el cambio:\n${commit.salida}`);
-  }
+  const commit = git('commit', '--quiet', '-m', nota || `Recetas: ${cambios.length} archivo(s) actualizado(s)`);
+  if (!commit.ok) salir(`No se pudo guardar el cambio:\n${commit.salida}`);
 }
-rl.close();
 
-console.log('\nSe va a abrir la ventana de GitHub: elegí «Sign in with your browser» y autorizá.');
+console.log('Se abre el navegador para autorizar en GitHub. Sin esa autorización no se sube nada.');
 console.log('(No escribas usuario ni contraseña acá: GitHub no los acepta.)\n');
-const push = correr('git', ['push', '--quiet', 'origin', 'main'], { ver: true });
+// gitHubAuthModes=browser: va directo al navegador, sin la ventana que hace elegir cómo entrar.
+const push = correr(
+  'git',
+  ['-c', 'credential.gitHubAuthModes=browser', 'push', '--quiet', 'origin', 'main'],
+  { ver: true },
+);
 
 // Este repo ya no guarda nada (credentialStore = none), pero por si otro repo de
 // la PC dejó una autorización de GitHub guardada en Windows, se borra igual.
@@ -165,7 +180,7 @@ correr('git', ['-c', 'credential.credentialStore=wincredman', 'credential', 'rej
 });
 
 if (!push.ok) {
-  salir('No se pudo subir (¿se cerró la ventana de GitHub?). El cambio quedó guardado en esta PC: volvé a abrir el script y lo sube.');
+  salir('No se pudo subir (¿faltó autorizar en el navegador?). El cambio quedó guardado en esta PC: al correr el script de nuevo, se sube.');
 }
 
 titulo('Publicando');
