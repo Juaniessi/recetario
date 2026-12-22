@@ -64,7 +64,7 @@ const moldeBase = molde ? (molde.forma === 'redondo' ? `molde redondo de ${molde
       <button class="boton guardar" type="submit">Guardar en GitHub</button>
       <button class="boton" type="button" id="p-cerrar">Cerrar</button>
     </div>
-    <p class="ayuda">Se abre GitHub con todo escrito. Tocá el botón verde para aprobarlo: solo vos podés.</p>
+    <p class="ayuda">Se abre GitHub con todo escrito. Tocá el botón verde para aprobarlo: solo vos podés. Después, «Volver a la receta».</p>
   </form>
 
   <div class="caja" id="p-enviado" hidden>
@@ -80,6 +80,7 @@ const moldeBase = molde ? (molde.forma === 'redondo' ? `molde redondo de ${molde
 
 <script>
   import { dato, elemento, quizas, todos } from '../lib/dom.ts';
+  import { alVolver, mandar } from '../lib/envio.ts';
   import { leerNumero } from '../lib/escala.ts';
   import { ponerError, quitarError } from '../lib/globo.ts';
   import { aFecha, fechaLegible, linkDelPedido, revisar } from '../lib/pedido.ts';
@@ -244,14 +245,16 @@ const moldeBase = molde ? (molde.forma === 'redondo' ? `molde redondo de ${molde
     if (!texto.value.trim()) return ponerError(texto, 'Contá cómo salió, aunque sea una línea.');
     const p = revisar({ receta: dato(caja, 'receta'), fecha, variante: variante.value, minutos: m, centro: c, texto: texto.value });
     link = linkDelPedido(p, dato(caja, 'titulo'));
-    window.open(link, '_blank', 'noopener');
     mostrar('enviado');
+    mandar(link, 'prueba', p.receta);
   });
-  elemento('p-reabrir', HTMLButtonElement).addEventListener('click', () => window.open(link, '_blank', 'noopener'));
+  elemento('p-reabrir', HTMLButtonElement).addEventListener('click', () => mandar(link, 'prueba', dato(caja, 'receta')));
   elemento('p-corregir', HTMLButtonElement).addEventListener('click', () => mostrar('form'));
-  elemento('p-listo', HTMLButtonElement).addEventListener('click', () => {
+  function terminar() {
     borrarBorrador();
     form.reset();
     mostrar('boton');
-  });
+  }
+  elemento('p-listo', HTMLButtonElement).addEventListener('click', terminar);
+  alVolver('prueba', dato(caja, 'receta'), terminar);
 </script>

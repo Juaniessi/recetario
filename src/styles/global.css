@@ -138,6 +138,7 @@ button, input, select { font: inherit; color: inherit; }
 .viejas .tarjeta a { border-left-color: #b9bdc9; }
 .viejas .mini { filter: grayscale(1); opacity: 0.65; }
 .viejas .t { color: var(--suave); }
+.caja.mandado { background: #e3f3e8; border-color: #b7dcc3; }
 .caja.aviso-desuso { background: #eef0f5; }
 
 /* Receta */

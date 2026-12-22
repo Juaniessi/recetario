@@ -5,7 +5,7 @@ import { escribirCantidad, faltantes, huella, leerCantidad, idNuevo, linkDeCorre
 import { parse } from 'yaml';
 import { corregir } from './corregir.ts';
 import { listasDe, ordenarListas, renglonesDe } from './cuerpo.ts';
-import { datosDelIssue } from './github.ts';
+import { datosDelIssue, pedidoDelLink } from './github.ts';
 import { escribirRenglon, fijos, leerRenglon } from './renglon.ts';
 
 const MD = `---
@@ -159,8 +159,8 @@ test('las cantidades se leen como las escribe Juan', () => {
 
 test('el pedido va en el link y vuelve igual', () => {
   const p = revisarCorreccion({ tipo: 'correccion', receta: 'pan', cambios: [c('ingredientes.0.lista.0.cantidad', 6, 4), c('renglon.1', 'x', '**Año** «ñ» & {sal}')] });
-  const url = new URL(linkDeCorreccion(p, 'Pan', ['Sal: 6 g → 4 g']));
-  assert.deepEqual(revisarCorreccion(datosDelIssue(url.searchParams.get('body') ?? '')), p);
+  const { body } = pedidoDelLink(linkDeCorreccion(p, 'Pan', ['Sal: 6 g → 4 g']));
+  assert.deepEqual(revisarCorreccion(datosDelIssue(body)), p);
 });
 
 const DIR = new URL('../content/recetas/', import.meta.url);

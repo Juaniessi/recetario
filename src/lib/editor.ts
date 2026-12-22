@@ -7,6 +7,7 @@ import {
 } from './correccion.ts';
 import { GRAMOS_POR_ML, type Liquido } from './densidad.ts';
 import { dato, elemento, todos, uno } from './dom.ts';
+import { alVolver, mandar } from './envio.ts';
 import type { Cantidad } from './escala.ts';
 import { ponerError, quitarError } from './globo.ts';
 import { aPorcentaje, dePorcentaje, panadero, pct, repartirHarina, textos, type EnLaMasa, type Panadero } from './panadero.ts';
@@ -796,23 +797,25 @@ form.addEventListener('submit', (e) => {
 });
 elemento('c-seguir', HTMLButtonElement).addEventListener('click', () => repaso.close());
 elemento('c-mandar', HTMLButtonElement).addEventListener('click', () => {
-  window.open(link, '_blank', 'noopener');
   repaso.close();
   guardarBorrador();
   salir('enviado');
+  mandar(link, 'correccion', dato(caja, 'receta'));
 });
-elemento('c-reabrir', HTMLButtonElement).addEventListener('click', () => window.open(link, '_blank', 'noopener'));
+elemento('c-reabrir', HTMLButtonElement).addEventListener('click', () => mandar(link, 'correccion', dato(caja, 'receta')));
 elemento('c-corregir', HTMLButtonElement).addEventListener('click', empezar);
-elemento('c-listo', HTMLButtonElement).addEventListener('click', () => {
+function terminar() {
   cambios.clear();
   for (const l of listas) restaurar(l);
   llenar();
   alCambiar();
   mostrar('boton');
-});
+}
+elemento('c-listo', HTMLButtonElement).addEventListener('click', terminar);
 
 llenar();
 leerBorrador();
 numerar();
 pintarPorcentajes();
 contar();
+alVolver('correccion', dato(caja, 'receta'), terminar);

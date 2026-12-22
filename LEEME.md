@@ -33,6 +33,7 @@ No hay backend ni base de datos: el escalado y los filtros corren en el navegado
 | `src/lib/correccion.ts`, `src/lib/corregir.ts` | El pedido de corrección, y escribirlo en el archivo sin mover lo demás |
 | `src/lib/renglon.ts` | Un paso o una nota en trozos (texto, cantidad, link, negrita), para editarlo sin ver Markdown |
 | `src/lib/github.ts` | El issue de GitHub en el que viaja un pedido: armar el link y leerlo |
+| `src/lib/envio.ts` | Mandar un pedido a GitHub y volver a la receta |
 | `src/lib/pedido.ts`, `src/lib/marca.ts` | Los dos pedidos (una prueba, una marca): revisarlos y escribirlos en la receta |
 | `src/lib/globo.ts` | El globo rojo de error de un campo |
 | `scripts/aplicar-pedido.ts`, `.github/workflows/pedidos.yml` | Lo que corre GitHub cuando Juan aprueba un pedido |
@@ -180,6 +181,14 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
   se guarda siempre el peso. Cada cambio lleva la huella de lo que había: si la receta cambió en el medio, se
   rechaza y no se pisa nada. Lo corregido queda en el navegador hasta que se manda. No se
   tocan desde ahí las categorías, el molde, la fuente ni las tablas.
+
+- **Ir a GitHub y volver** (22/12/2026): con la app de GitHub instalada, el celular abría el
+  pedido en la app y Juan quedaba ahí. Ahora el link pasa por `github.com/login?return_to=…`, que
+  la app no toma (en iPhone lo dicen las reglas que publica GitHub; en Android no está
+  confirmado), y va en la misma pestaña. El pedido trae un link «Volver a la receta» con una clave:
+  si es la del último que se mandó desde ese navegador, la página borra el borrador y avisa
+  «Mandado». Por ese camino GitHub da error con links de más de unas 6500 letras: los que pasan de
+  5500 van directo.
 
 ## Pendientes
 

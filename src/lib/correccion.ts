@@ -44,12 +44,7 @@ export const esCantidad = (en: string) => en.endsWith('.cantidad');
 export const esRenglon = (en: string) => en.startsWith('renglon.');
 export const camino = (en: string): (string | number)[] => en.split('.').map((p) => (/^\d+$/.test(p) ? Number(p) : p));
 
-// Un número corto que cambia si cambia el valor (FNV-1a).
-export function huella(valor: string | Cantidad | string[]): string {
-  let h = 0x811c9dc5;
-  for (const c of JSON.stringify(valor)) h = Math.imul(h ^ (c.codePointAt(0) ?? 0), 0x01000193);
-  return (h >>> 0).toString(36);
-}
+export { huella } from './huella.ts';
 
 // "1.250" -> 1250 · "2,5" -> 2.5 · "2 a 3" -> [2, 3] · null si no se entiende
 export function leerCantidad(texto: string): Cantidad | null {

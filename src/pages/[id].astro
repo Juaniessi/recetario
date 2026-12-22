@@ -87,6 +87,10 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
     </p>
   </header>
 
+  <div class="caja mandado" id="mandado" role="status" hidden>
+    <p><b>✓ Mandado.</b> En un par de minutos la receta queda cambiada: recargá la página para verla.</p>
+  </div>
+
   {r.en_desuso && (
     <div class="caja aviso-desuso">
       <p><b>En desuso.</b> {reemplazo ? <>Ahora hacemos: <a href={`${base}${reemplazo.id}/`}>{reemplazo.data.titulo}</a>.</> : 'Ya no la hacemos.'}</p>

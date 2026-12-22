@@ -61,7 +61,7 @@ const ahora = { estado, casa: de_la_casa, desuso: en_desuso };
       <button class="boton guardar" type="submit" id="e-guardar">Guardar en GitHub</button>
       <button class="boton" type="button" id="e-cerrar">Cerrar</button>
     </div>
-    <p class="ayuda">Se abre GitHub con todo escrito. Tocá el botón verde para aprobarlo: solo vos podés.</p>
+    <p class="ayuda">Se abre GitHub con todo escrito. Tocá el botón verde para aprobarlo: solo vos podés. Después, «Volver a la receta».</p>
   </form>
 
   <div class="caja" id="e-enviado" hidden>
@@ -77,6 +77,7 @@ const ahora = { estado, casa: de_la_casa, desuso: en_desuso };
 
 <script>
   import { dato, elemento, todos } from '../lib/dom.ts';
+  import { alVolver, mandar } from '../lib/envio.ts';
   import { contiene, tramos } from '../lib/filtros.ts';
   import { ponerError, quitarError } from '../lib/globo.ts';
   import { describir, linkDeMarca, revisarMarca, type Estado, type Marca } from '../lib/marca.ts';
@@ -262,10 +263,11 @@ const ahora = { estado, casa: de_la_casa, desuso: en_desuso };
     const m = cambios();
     if (!m) return;
     link = linkDeMarca(revisarMarca(m), dato(caja, 'titulo'), nombre);
-    window.open(link, '_blank', 'noopener');
     mostrar('enviado');
+    mandar(link, 'marca', dato(caja, 'receta'));
   });
-  elemento('e-reabrir', HTMLButtonElement).addEventListener('click', () => window.open(link, '_blank', 'noopener'));
+  elemento('e-reabrir', HTMLButtonElement).addEventListener('click', () => mandar(link, 'marca', dato(caja, 'receta')));
   elemento('e-corregir', HTMLButtonElement).addEventListener('click', () => mostrar('form'));
   elemento('e-listo', HTMLButtonElement).addEventListener('click', () => mostrar('boton'));
+  alVolver('marca', dato(caja, 'receta'), () => mostrar('boton'));
 </script>

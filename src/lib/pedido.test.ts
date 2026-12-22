@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { pedidoDelLink } from './github.ts';
 import assert from 'node:assert/strict';
 import { anotar, aFecha, leerPedido, linkDelPedido, renglon, revisar, type Prueba } from './pedido.ts';
 
@@ -6,14 +7,29 @@ const P: Prueba = { receta: 'brownie-manteca-dorada', fecha: '2026-12-24', varia
 
 test('el pedido va en el link y vuelve igual', () => {
   const p = { ...P, texto: 'Con "comillas", ñ, 50 % y & <b>' };
-  const url = new URL(linkDelPedido(p, 'Brownie de manteca dorada'));
-  assert.equal(url.searchParams.get('title'), 'Prueba: Brownie de manteca dorada (24/12/2026)');
-  assert.deepEqual(leerPedido(url.searchParams.get('body') ?? ''), p);
+  const { titulo, body } = pedidoDelLink(linkDelPedido(p, 'Brownie de manteca dorada'));
+  assert.equal(titulo, 'Prueba: Brownie de manteca dorada (24/12/2026)');
+  assert.deepEqual(leerPedido(body), p);
 });
 
 test('GitHub cambia los saltos de línea: se lee igual', () => {
-  const body = new URL(linkDelPedido(P, 'x')).searchParams.get('body') ?? '';
+  const { body } = pedidoDelLink(linkDelPedido(P, 'x'));
   assert.deepEqual(leerPedido(body.replaceAll('\n', '\r\n')), P);
+});
+
+test('el link pasa por el inicio de sesión y trae cómo volver a la receta', () => {
+  const link = linkDelPedido(P, 'x');
+  const { destino, body, clave } = pedidoDelLink(link);
+  assert.ok(link.startsWith('https://github.com/login?return_to='));
+  assert.equal(destino.origin + destino.pathname, 'https://github.com/Juaniessi/recetario/issues/new');
+  assert.ok(clave && body.includes(`(https://juaniessi.github.io/recetario/brownie-manteca-dorada/?enviado=${clave})`));
+  assert.notEqual(clave, pedidoDelLink(linkDelPedido({ ...P, texto: 'otra' }, 'x')).clave);
+});
+
+test('uno enorme va directo: el inicio de sesión no aguanta links tan largos', () => {
+  const link = linkDelPedido({ ...P, texto: 'ñandú «así» '.repeat(120) }, 'x');
+  assert.ok(link.startsWith('https://github.com/Juaniessi/recetario/issues/new?'));
+  assert.ok(pedidoDelLink(link).clave);
 });
 
 test('un issue común no es un pedido', () => {

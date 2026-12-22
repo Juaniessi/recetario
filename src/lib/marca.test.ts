@@ -1,15 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { datosDelIssue } from './github.ts';
+import { datosDelIssue, pedidoDelLink } from './github.ts';
 import { describir, esMarca, estaEnDesuso, linkDeMarca, marcar, revisarMarca, type Marca } from './marca.ts';
 
 const M: Marca = { tipo: 'marca', receta: 'porchetta', estado: 'final', de_la_casa: true };
 const MD = '---\ntitulo: Porchetta\nestado: en-prueba\ncategorias:\n  - x\n---\n\nestado: esto es texto\n';
 
 test('la marca va en el link y vuelve igual', () => {
-  const url = new URL(linkDeMarca(M, 'Porchetta (panceta de cerdo arrollada)'));
-  assert.equal(url.searchParams.get('title'), 'Marcar: Porchetta (panceta de cerdo arrollada)');
-  const datos = datosDelIssue(url.searchParams.get('body') ?? '');
+  const { titulo, body } = pedidoDelLink(linkDeMarca(M, 'Porchetta (panceta de cerdo arrollada)'));
+  assert.equal(titulo, 'Marcar: Porchetta (panceta de cerdo arrollada)');
+  const datos = datosDelIssue(body);
   assert.ok(esMarca(datos));
   assert.deepEqual(revisarMarca(datos), M);
 });
