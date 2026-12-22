@@ -41,6 +41,9 @@ const partes: Parte[] = r.ingredientes.flatMap((g) =>
 const pan = panadero(partes);
 const textosPan = pan && textos(pan);
 // La hidratación va debajo del último grupo que es masa, antes del relleno o la salsa.
+// Qué columnas lleva la lista de un grupo: peso, % sobre la harina e ingrediente.
+const conPeso = (g: (typeof r.ingredientes)[number]) => g.lista.some((i) => i.cantidad !== undefined);
+const conPan = (g: (typeof r.ingredientes)[number]) => g.lista.some((i) => pan?.porOrden.has(todos.indexOf(i)));
 const grupoMasa = r.ingredientes.findLast((g) => !g.fuera_de_la_masa && g.lista.some((i) => i.en_la_masa));
 const moldeTexto =
   r.molde && (r.molde.forma === 'redondo' ? `redondo de ${numero(r.molde.diametro)} cm` : `${numero(r.molde.ancho)} × ${numero(r.molde.largo)} cm`);
@@ -207,28 +210,33 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
     <>
       {g.grupo && <h3>{g.grupo}</h3>}
       {g.aclaracion && <p class="grupo-aclaracion">{g.aclaracion}</p>}
-      <ul class="ingredientes">
-        {g.lista.some((i) => i.cantidad !== undefined) && (
+      <ul class:list={['ingredientes', { 'con-peso': conPeso(g), 'con-pan': conPan(g) }]}>
+        {conPeso(g) && (
           <li class="titulo-columna" aria-hidden="true">
-            {pan && g.lista.some((i) => pan.porOrden.has(todos.indexOf(i))) && <span class="leyenda"><span class="pan">%</span> sobre la harina</span>}
-            <span>Ajuste</span>
+            <span class="peso">Peso</span>
+            {conPan(g) && <span class="pan">% harina</span>}
+            <span class="producto">Ingrediente</span>
+            <span class="ajuste">Ajuste</span>
           </li>
         )}
         {g.lista.map((i) => (
           <li>
             <label>
               <input type="checkbox" />
-              <span>
-                <Fragment set:html={htmlIngrediente(i, todos.indexOf(i))} />
+              <span class="fila">
+                {i.cantidad !== undefined && <span class="peso" set:html={htmlIngrediente(i, todos.indexOf(i))} />}
                 {pan?.porOrden.has(todos.indexOf(i)) && <span class="pan" data-pan={todos.indexOf(i)}>{Array.isArray(i.cantidad) && '≈ '}{pct(pan.porOrden.get(todos.indexOf(i)) ?? 0)}</span>}
-                {' '}{i.nombre}
+                <span class="producto">
+                {i.nombre}
                 {i.opcional && <span class="opcional">opcional</span>}
+                {i.cantidad === undefined && <span class="extra" set:html={htmlIngrediente(i, todos.indexOf(i))} />}
                 {i.unidad_natural && <span class="extra"><Fragment set:html={htmlUnidadNatural(i, todos.indexOf(i))} /></span>}
                 {i.alternativa && (
                   <span class="extra">o <Fragment set:html={htmlCantidad(i.alternativa.cantidad, i.alternativa.unidad, true, todos.indexOf(i))} /> de {i.alternativa.nombre}</span>
                 )}
                 {i.nota && <span class="extra">{i.nota}</span>}
                 {i.funcion && <span class="extra">Para qué: {i.funcion}</span>}
+                </span>
               </span>
             </label>
             {i.cantidad !== undefined && (

@@ -171,7 +171,7 @@ button, input, select { font: inherit; color: inherit; }
 .ingredientes { list-style: none; padding: 0; margin: 0; background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; }
 .ingredientes li { margin: 0; padding: 0 14px; border-bottom: 1px solid var(--borde); }
 .ingredientes li:last-child { border-bottom: none; }
-.ingredientes label { display: flex; gap: 12px; padding: 10px 0; cursor: pointer; align-items: flex-start; }
+.ingredientes label { padding: 10px 0; cursor: pointer; }
 .ingredientes input[type='checkbox'] { width: 22px; height: 22px; margin-top: 3px; flex: none; accent-color: var(--ok); }
 .ingredientes .cant { font-weight: 700; white-space: nowrap; }
 .ingredientes .extra { display: block; font-size: 0.88rem; color: var(--suave); }
@@ -220,24 +220,41 @@ button, input, select { font: inherit; color: inherit; }
 .calendario .dias button[aria-pressed='true'] { background: var(--acento); color: #fff; }
 
 /* El % de cada ingrediente. El signo flota sobre el cuadrito: nada se corre al escribir. */
-.ingredientes li { display: flex; gap: 10px; align-items: flex-start; }
-.ingredientes label { flex: 1; min-width: 0; }
-.ingredientes .titulo-columna { justify-content: flex-end; padding-top: 7px; padding-bottom: 5px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--suave); }
+/* La lista es una tabla: todas las filas comparten las columnas (subgrid), así que se
+   ensanchan juntas cuando una cantidad crece al escalar. */
+.ingredientes { display: grid; column-gap: 14px; grid-template-columns: [tilde] auto [producto] minmax(0, 1fr) [ajuste] auto [fin]; }
+.ingredientes.con-peso { grid-template-columns: [tilde] auto [peso] minmax(3.6em, auto) [producto] minmax(0, 1fr) [ajuste] auto [fin]; }
+.ingredientes.con-pan { grid-template-columns: [tilde] auto [peso] minmax(3.6em, auto) [pan] auto [producto] minmax(0, 1fr) [ajuste] auto [fin]; }
+.ingredientes li { grid-column: tilde / fin; display: grid; grid-template-columns: subgrid; align-items: start; }
+.ingredientes label { grid-column: tilde / ajuste; display: grid; grid-template-columns: subgrid; align-items: start; }
+.fila { grid-column: 2 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: auto 1fr; align-items: baseline; }
+.ingredientes .peso { grid-column: peso; justify-self: end; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ingredientes .producto { grid-column: producto; overflow-wrap: break-word; }
+.ingredientes .ajuste, .ingredientes .pct { grid-column: ajuste; justify-self: end; }
+.ingredientes .titulo-columna { align-items: end; line-height: 1.3; padding-top: 7px; padding-bottom: 5px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--suave); }
 .pct { position: relative; flex: none; display: flex; align-items: center; gap: 3px; padding: 7px 0; color: var(--suave); font-size: 0.9rem; }
 .pct input { width: 3.4em; height: 36px; padding: 0 6px; text-align: right; font-size: 16px; color: var(--texto); border: 1px solid var(--borde); border-radius: 9px; background: var(--superficie); }
 .pct input:hover { border-color: var(--acento); }
 .pct input:focus { outline: 0; border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-pastel); }
 .pct input:not(:placeholder-shown), .cant.cambiada { background: var(--resaltado); }
 .pct input[aria-invalid] { border-color: #d3302f; box-shadow: 0 0 0 3px rgb(211 48 47 / 0.15); }
-.ingredientes .cant.cambiada { border-radius: 4px; padding: 0 3px; }
+.ingredientes .cant.cambiada { border-radius: 4px; padding: 0 3px; margin: 0 -3px; }
 .cuerpo .cant.cambiada { background: #ffd95e; }
 .signo { display: none; position: absolute; right: 100%; top: 5px; margin-right: 6px; height: 40px; padding: 0 12px; white-space: nowrap; border: 0; border-radius: 10px; background: var(--acento); color: #fff; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgb(35 37 46 / 0.25); user-select: none; z-index: 1; }
 .pct:focus-within .signo { display: block; }
 .con-cambios { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--resaltado); }
 
 /* Porcentaje panadero e hidratación */
-.pan { display: inline-block; margin: 0 2px 0 5px; padding: 0 7px; border-radius: 999px; background: #dcf1fb; color: #145a7d; font-size: 0.82rem; font-weight: 600; white-space: nowrap; letter-spacing: 0; }
-.titulo-columna .leyenda { margin-right: auto; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.pan { grid-column: pan; justify-self: end; color: #145a7d; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fila .pan { padding: 0 7px; border-radius: 999px; background: #dcf1fb; font-size: 0.82rem; }
+/* En el celular no entran cuatro columnas: el % va debajo del peso, en la misma. */
+@media (max-width: 560px) {
+  .ingredientes { column-gap: 10px; }
+  .ingredientes.con-pan { grid-template-columns: [tilde] auto [peso] minmax(3.6em, auto) [producto] minmax(0, 1fr) [ajuste] auto [fin]; }
+  .ingredientes .pan { grid-column: peso; grid-row: 2; }
+  .con-pan .producto { grid-row: 1 / span 2; }
+  .con-pan .ajuste { grid-row: 1 / span 2; }
+}
 .hidratacion { margin: 14px 0 0; padding: 4px 16px; border: 1px solid #ade0f4; border-radius: 12px; background: #f1fafe; }
 .hidratacion > div { display: flex; gap: 14px; align-items: center; padding: 10px 0; }
 .hidratacion > div + div { border-top: 1px solid #d5edf8; }

@@ -145,6 +145,8 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
 - **% sobre la harina e hidratación** en las ocho recetas de panes y masas (pedido de
   Juan). Van dos números: la hidratación (solo agua) y los líquidos en total, con el
   aceite, que es como la recordaba él.
+- **Ingredientes en columnas** (pedido de Juan): Peso, % harina, Ingrediente y Ajuste,
+  alineadas entre filas con `subgrid`. En el celular el % va debajo del peso.
 - **«Anotar una prueba»**: Juan completa el formulario en el celular, se abre GitHub
   con un issue ya escrito y, al crearlo, el workflow «Pedidos» suma la prueba a la
   receta, controla que compile, publica y cierra el issue. Se eligió esto y no un
@@ -178,7 +180,7 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
 
 ## Segunda tanda (pendiente, a pedido)
 
-Timers por paso · hidratación calculada en panes · registro de pruebas con
+Timers por paso · registro de pruebas con
 formato (fecha, resultado, tiempo real) · páginas «Mi cocina» (horno, despensa,
 equipamiento) y «Aprendizajes técnicos» · ícono para la pantalla de inicio del
 celular.
