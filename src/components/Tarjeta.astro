@@ -1,0 +1,44 @@
+---
+// La tarjeta de una receta en el inicio. La usan la lista y «Recetas viejas».
+import Miniatura from './Miniatura.astro';
+import { nombreDeRama, colorDeRama } from '../lib/categorias.js';
+import { ETIQUETAS, etiquetaIngrediente } from '../lib/receta.js';
+import { normalizar } from '../lib/filtros.js';
+
+const { receta: r, arbol } = Astro.props;
+const base = import.meta.env.BASE_URL;
+
+// Los nombres de los ingredientes, para «Ingrediente» y para mostrar cuáles coinciden.
+// Primero los ingredientes de verdad; al final, las etiquetas de ingrediente_principal,
+// que sirven para encontrar una receta sin ingredientes cargados (las pendientes).
+const reales = [...new Set(r.data.ingredientes.flatMap((g) => g.lista.map((i) => i.nombre)))];
+const nombres = [...reales, ...r.data.ingrediente_principal.map(etiquetaIngrediente)];
+const ramas = r.data.categorias.map((c) => nombreDeRama(c, arbol));
+// Lo que el buscador mira: título, ingredientes y etiquetas.
+const texto = normalizar([r.data.titulo, ...reales, ...r.data.ingrediente_principal, ...ramas].join(' '));
+---
+
+<li
+  class={`tarjeta c-${colorDeRama(r.data.categorias[0], arbol)}`}
+  data-cats={r.data.categorias.join(' ')}
+  data-sabor={r.data.sabor}
+  data-equipo={r.data.equipo.join(' ')}
+  data-ingredientes={nombres.join('|')}
+  data-reales={reales.length}
+  data-texto={texto}
+>
+  <a href={`${base}${r.id}/`}>
+    <Miniatura id={r.id} />
+    <span class="texto">
+      <span class="t">{r.data.titulo}</span>
+      {r.data.de_la_casa && <span class="estado casa">De la casa</span>}
+      {r.data.en_desuso ? (
+        <span class="estado desuso">En desuso</span>
+      ) : (
+        r.data.estado !== 'final' && <span class="estado">{ETIQUETAS.estado[r.data.estado]}</span>
+      )}
+      <span class="r" style="display:block">{ramas.join(' · ')}</span>
+      <span class="lleva" hidden></span>
+    </span>
+  </a>
+</li>

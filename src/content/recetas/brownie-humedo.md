@@ -1,6 +1,7 @@
 ---
 titulo: Brownie húmedo con costra brillante
 estado: final
+en_desuso: brownie-manteca-dorada
 categorias:
   - postres-y-pasteleria/tortas-budines-y-brownies
 sabor: dulce

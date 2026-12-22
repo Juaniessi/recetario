@@ -1,6 +1,7 @@
 ---
 titulo: Brownie de manteca dorada
-estado: en-prueba
+estado: final
+de_la_casa: true
 categorias:
   - postres-y-pasteleria/tortas-budines-y-brownies
 sabor: dulce

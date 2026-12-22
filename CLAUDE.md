@@ -165,6 +165,9 @@ dos versiones.
   queda como texto y el esquema la rechaza.
 - **Un valor con `: ` adentro** (un título de video, por ejemplo) **va entre
   comillas**, o el YAML se rompe.
+- **Una receta que se deja de hacer no se borra**: va con `en_desuso: <la que la
+  reemplaza>` (o `true`) y pasa a «Recetas viejas». Las que más hace Juan llevan
+  `de_la_casa: true`. Las dos las decide él (22/12/2026).
 - `categorias` tiene que existir en `categorias.yml`. Para una rama nueva, se
   agrega ahí. `equipo`: horno, waflera, cacerola, sarten, freezer, sin-horno.
   `sabor`: dulce o salado.

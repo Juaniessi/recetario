@@ -16,6 +16,12 @@ const base = import.meta.env.BASE_URL;
 const arbol = leerArbol();
 const color = colorDeRama(r.categorias[0], arbol);
 
+// Si está en desuso y otra la reemplaza, se muestra el link a la nueva.
+const reemplazo = typeof r.en_desuso === 'string' ? (await getCollection('recetas')).find((x) => x.id === r.en_desuso) : undefined;
+if (typeof r.en_desuso === 'string' && !reemplazo) {
+  throw new Error(`${entry.id}: en_desuso nombra a "${r.en_desuso}", y no hay ninguna receta con ese nombre`);
+}
+
 await render(entry); // asegura que el HTML del cuerpo esté armado
 const cuerpo = reemplazarCantidades(entry.rendered?.html ?? '', r, entry.filePath ?? entry.id);
 
@@ -55,12 +61,23 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
     </p>
     <h1>
       {r.titulo}
-      {r.estado !== 'final' && <span class="estado">{ETIQUETAS.estado[r.estado]}</span>}
+      {r.de_la_casa && <span class="estado casa">De la casa</span>}
+      {r.en_desuso ? (
+        <span class="estado desuso">En desuso</span>
+      ) : (
+        r.estado !== 'final' && <span class="estado">{ETIQUETAS.estado[r.estado]}</span>
+      )}
     </h1>
     <p class="meta">
       {ETIQUETAS.sabor[r.sabor]} · {r.equipo.map((e) => ETIQUETAS.equipo[e]).join(', ')} · {r.ingrediente_principal.map(etiquetaIngrediente).join(', ')}
     </p>
   </header>
+
+  {r.en_desuso && (
+    <div class="caja aviso-desuso">
+      <p><b>En desuso.</b> {reemplazo ? <>Ahora hacemos: <a href={`${base}${reemplazo.id}/`}>{reemplazo.data.titulo}</a>.</> : 'Ya no la hacemos.'}</p>
+    </div>
+  )}
 
   {r.fuente && (
     <div class="caja">

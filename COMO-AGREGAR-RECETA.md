@@ -56,6 +56,16 @@ manda un mail. El error dice qué archivo y qué campo. Los más comunes:
   respecto de la original**, **Registro de pruebas**, **Pendiente**. Las que no
   hagan falta se sacan.
 
+## Las de la casa y las recetas viejas
+
+- `de_la_casa: true`: la receta va primera en la lista, con la etiqueta «De la casa».
+- `en_desuso: brownie-manteca-dorada`: la receta pasa a **«Recetas viejas»**, al
+  final del inicio, y arriba muestra el link a la que la reemplaza (se pone el
+  nombre del archivo, sin `.md`). Si no la reemplaza ninguna, `en_desuso: true`.
+  No suma en los números de los botones, pero el buscador la encuentra. Para
+  volver a usarla, se borra esa línea. **Una receta vieja no se borra**: guarda
+  las notas y las pruebas.
+
 ## Categorías
 
 El árbol vive en `src/data/categorias.yml`. Una receta puede estar en varias

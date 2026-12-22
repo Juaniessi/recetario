@@ -1,14 +1,17 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Miniatura from '../components/Miniatura.astro';
-import { leerArbol, nombreDeRama, colorDeRama } from '../lib/categorias.js';
-import { ETIQUETAS, etiquetaIngrediente } from '../lib/receta.js';
-import { normalizar } from '../lib/filtros.js';
+import Tarjeta from '../components/Tarjeta.astro';
+import { leerArbol } from '../lib/categorias.js';
+import { ETIQUETAS } from '../lib/receta.js';
 
-const base = import.meta.env.BASE_URL;
 const arbol = leerArbol();
-const recetas = (await getCollection('recetas')).sort((a, b) => a.data.titulo.localeCompare(b.data.titulo, 'es'));
+// Las de la casa, primeras; después, por título. Las en desuso van aparte, al final.
+const todas = (await getCollection('recetas')).sort(
+  (a, b) => Number(b.data.de_la_casa) - Number(a.data.de_la_casa) || a.data.titulo.localeCompare(b.data.titulo, 'es'),
+);
+const recetas = todas.filter((r) => !r.data.en_desuso);
+const viejas = todas.filter((r) => r.data.en_desuso);
 
 // Las sub-ramas se muestran solo si alguna receta las usa.
 const usadas = new Set(recetas.flatMap((r) => r.data.categorias));
@@ -21,23 +24,6 @@ const transversales = [
   { grupo: 'sabor', titulo: 'Dulce o salado', valores: Object.entries(ETIQUETAS.sabor) },
   { grupo: 'equipo', titulo: 'Equipo', valores: Object.entries(ETIQUETAS.equipo) },
 ];
-
-// Los nombres de los ingredientes, para «Ingrediente» y para mostrar cuáles coinciden.
-// Primero los ingredientes de verdad; al final, las etiquetas de ingrediente_principal,
-// que sirven para encontrar una receta sin ingredientes cargados (las pendientes).
-const realesDe = (r) => [...new Set(r.data.ingredientes.flatMap((g) => g.lista.map((i) => i.nombre)))];
-const nombresDe = (r) => [...realesDe(r), ...r.data.ingrediente_principal.map(etiquetaIngrediente)];
-
-// Lo que el buscador mira: título, ingredientes y etiquetas.
-const textoDe = (r) =>
-  normalizar(
-    [
-      r.data.titulo,
-      ...r.data.ingredientes.flatMap((g) => g.lista.map((i) => i.nombre)),
-      ...r.data.ingrediente_principal,
-      ...r.data.categorias.map((c) => nombreDeRama(c, arbol)),
-    ].join(' '),
-  );
 ---
 
 <Base>
@@ -116,35 +102,24 @@ const textoDe = (r) =>
   <p class="vacia" id="sin-resultados" hidden>Ninguna receta cumple todo lo elegido.</p>
 
   <ul class="tarjetas" id="tarjetas">
-    {recetas.map((r) => (
-      <li
-        class={`tarjeta c-${colorDeRama(r.data.categorias[0], arbol)}`}
-        data-cats={r.data.categorias.join(' ')}
-        data-sabor={r.data.sabor}
-        data-equipo={r.data.equipo.join(' ')}
-        data-ingredientes={nombresDe(r).join('|')}
-        data-reales={realesDe(r).length}
-        data-texto={textoDe(r)}
-      >
-        <a href={`${base}${r.id}/`}>
-          <Miniatura id={r.id} />
-          <span class="texto">
-            <span class="t">{r.data.titulo}</span>
-            {r.data.estado !== 'final' && <span class="estado">{ETIQUETAS.estado[r.data.estado]}</span>}
-            <span class="r" style="display:block">{r.data.categorias.map((c) => nombreDeRama(c, arbol)).join(' · ')}</span>
-            <span class="lleva" hidden></span>
-          </span>
-        </a>
-      </li>
-    ))}
+    {recetas.map((r) => <Tarjeta receta={r} arbol={arbol} />)}
   </ul>
+
+  {viejas.length > 0 && (
+    <details class="viejas" id="viejas">
+      <summary>Recetas viejas <span class="n" id="cuantas-viejas">{viejas.length}</span></summary>
+      <ul class="tarjetas">
+        {viejas.map((r) => <Tarjeta receta={r} arbol={arbol} />)}
+      </ul>
+    </details>
+  )}
 </Base>
 
 <script>
   import { vacia, filtrar, contarRama, contarValor, alternar, leerSeleccion, escribirSeleccion, enRama, normalizar, ingredientesQueCoinciden } from '../lib/filtros.js';
 
   const tarjetas = [...document.querySelectorAll('.tarjeta')];
-  const recetas = tarjetas.map((el) => {
+  const todas = tarjetas.map((el) => {
     const nombres = el.dataset.ingredientes.split('|');
     return {
       el,
@@ -156,6 +131,12 @@ const textoDe = (r) =>
       texto: el.dataset.texto,
     };
   });
+  // Las viejas se filtran igual, pero no suman en los números de los botones.
+  const cajaViejas = document.getElementById('viejas');
+  const esVieja = (r) => Boolean(cajaViejas?.contains(r.el));
+  const recetas = todas.filter((r) => !esVieja(r));
+  const viejas = todas.filter(esVieja);
+  let buscando = false;
   const buscar = document.getElementById('buscar');
   const buscarIng = document.getElementById('buscar-ing');
   let sel = { ...vacia(), ...leerSeleccion(location.search) };
@@ -164,11 +145,21 @@ const textoDe = (r) =>
 
   function pintar() {
     const quedan = new Set(filtrar(recetas, sel));
-    for (const r of recetas) {
-      r.el.hidden = !quedan.has(r);
+    const quedanViejas = new Set(filtrar(viejas, sel));
+    if (cajaViejas) {
+      cajaViejas.hidden = quedanViejas.size === 0;
+      document.getElementById('cuantas-viejas').textContent = quedanViejas.size;
+      // Al buscar por escrito se abre sola, y al borrar la búsqueda se cierra.
+      const escribio = Boolean(sel.q || sel.ing);
+      if (escribio !== buscando) cajaViejas.open = escribio;
+      buscando = escribio;
+    }
+    for (const r of todas) {
+      const queda = quedan.has(r) || quedanViejas.has(r);
+      r.el.hidden = !queda;
       // Con un ingrediente escrito, la tarjeta dice cuáles de los suyos coincidieron.
       const lleva = r.el.querySelector('.lleva');
-      const indices = sel.ing && quedan.has(r) ? ingredientesQueCoinciden(r, sel.ing) : null;
+      const indices = sel.ing && queda ? ingredientesQueCoinciden(r, sel.ing) : null;
       lleva.hidden = !indices;
       if (indices) {
         // Se muestran los ingredientes de verdad; la etiqueta, solo si no hay otro.
@@ -200,7 +191,7 @@ const textoDe = (r) =>
 
     const ramaVacia = padre && !recetas.some((r) => enRama(r, padre));
     for (const p of document.querySelectorAll('[data-vacia]')) p.hidden = !(ramaVacia && p.dataset.vacia === padre);
-    document.getElementById('sin-resultados').hidden = quedan.size > 0 || ramaVacia;
+    document.getElementById('sin-resultados').hidden = quedan.size > 0 || ramaVacia || (buscando && quedanViejas.size > 0);
 
     const hayAlgo = escribirSeleccion(sel) !== '';
     document.getElementById('cuantas').textContent = hayAlgo

@@ -55,6 +55,10 @@ const recetas = defineCollection({
   schema: z.object({
     titulo: z.string(),
     estado: z.enum(['final', 'en-prueba', 'pendiente']),
+    // Las que más se hacen: van primeras en la lista.
+    de_la_casa: z.boolean().default(false),
+    // Va a «Recetas viejas». El nombre de la receta que la reemplaza, o true si no hay.
+    en_desuso: z.union([z.boolean(), slug]).default(false),
     categorias: z
       .array(
         z.string().refine((c) => RAMAS.has(c), {

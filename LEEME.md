@@ -26,6 +26,7 @@ No hay backend ni base de datos: el escalado y los filtros corren en el navegado
 | `src/lib/escala.js` | Cuentas del escalado: factor, redondeo, molde, desde un ingrediente |
 | `src/lib/filtros.js` | Cuentas de los filtros del inicio |
 | `src/lib/receta.js` | Reemplaza `{id}` en los pasos por la cantidad escalable; un `{id}` inexistente corta la compilación |
+| `src/components/Tarjeta.astro` | La tarjeta de una receta, para la lista y para «Recetas viejas» |
 | `src/components/Miniatura.astro` | La imagen de la tarjeta: `src/fotos/<receta>.jpg` si hay, si no `src/dibujos/<receta>.svg`, si no el genérico |
 | `scripts/foto.mjs` | Prepara una foto propia: la achica y le saca la ubicación |
 | `src/pages/index.astro` | Inicio: árbol, botones transversales, buscador, tarjetas |
@@ -118,12 +119,18 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
   - `.claude/launch.json`;
   - el script, que ahora trae lo de la otra PC antes de subir.
 
+## Cambios del 22/12/2026
+
+- Sube Claude y Juan autoriza con un clic en la ventana de GitHub.
+- Cada tarjeta tiene su dibujo, o una foto propia si hay.
+- «De la casa» (`de_la_casa`) y «Recetas viejas» (`en_desuso`). El brownie de
+  manteca dorada es de la casa, y el brownie húmedo pasó a recetas viejas.
+
 ## Pendientes
 
 - Brownie de manteca dorada: probar la sal a 4 g batida con los huevos, y
   anotar el tiempo real de horno y el día (la primera prueba no los registró).
-- Brownie húmedo en 25 × 25 (07/11/2026): falta el resultado de gusto (costra,
-  humedad, dulzor).
+  Al 22/12/2026 Juan no lo volvió a hacer; lo hace en estos días y cuenta.
 - Pollo «Gourmet de Shanghai» (https://www.instagram.com/reel/DfvA6RLBRJq/): el
   video no da cantidades. Se carga si Juan las averigua. Falta decidir si es una
   variante del pollo agridulce o una receta aparte.
