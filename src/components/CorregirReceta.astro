@@ -1,31 +1,34 @@
 ---
-// «Corregir esta receta»: cantidades y textos, tocándolos. Mientras se corrige, esto
-// ocupa el lugar de la receta. Arma el pedido y abre GitHub, donde Juan lo aprueba; lo
-// corregido queda en este navegador hasta que se manda.
+// «Corregir esta receta»: cantidades y textos, tocándolos; ordenar arrastrando, agregar y
+// sacar. Mientras se corrige, esto ocupa el lugar de la receta. Arma el pedido y abre
+// GitHub, donde Juan lo aprueba; lo corregido queda en este navegador hasta que se manda.
 import type { CollectionEntry } from 'astro:content';
+import { partes, type Item, type Lista, type Renglon } from '../lib/cuerpo.ts';
+import { GRAMOS_POR_ML } from '../lib/densidad.ts';
 import type { Cantidad } from '../lib/escala.ts';
-import { bloques } from '../lib/renglon.ts';
+import { EN_LA_MASA } from '../lib/panadero.ts';
+import { etiquetaIngrediente } from '../lib/receta.ts';
 
 interface Props {
   receta: CollectionEntry<'recetas'>;
 }
 const { receta } = Astro.props;
 const r = receta.data;
-const cuerpo = bloques(receta.body ?? '');
+const cuerpo = partes(receta.body ?? '');
 const datos = r.datos.flatMap((d, i) => Object.entries(d).map(([clave, valor]) => ({ en: `datos.${i}.${clave}`, clave, valor })));
 // Para los globitos de los pasos: qué cantidad es cada {id}.
-const globitos: Record<string, { en: string; unidad?: string; valor?: string | Cantidad }> = Object.fromEntries(
+const globitos: Record<string, { en: string; nombre: string; unidad?: string; valor?: string | Cantidad }> = Object.fromEntries(
   r.ingredientes.flatMap((g, gi) =>
-    g.lista.flatMap((i, li) => (i.id ? [[i.id, { en: `ingredientes.${gi}.lista.${li}.cantidad`, unidad: i.unidad, valor: i.cantidad ?? i.texto }]] : [])),
+    g.lista.flatMap((i, li) => (i.id ? [[i.id, { en: `ingredientes.${gi}.lista.${li}.cantidad`, nombre: i.nombre, unidad: i.unidad, valor: i.cantidad ?? i.texto }]] : [])),
   ),
 );
-if (r.rinde) globitos.rinde = { en: '', unidad: r.rinde.unidad, valor: r.rinde.cantidad };
+if (r.rinde) globitos.rinde = { en: '', nombre: 'Lo que rinde', unidad: r.rinde.unidad, valor: r.rinde.cantidad };
+
 // Cómo se nombra un renglón en el repaso: «Paso 3», o la sección en la que está.
-const seccionDe = (n: number) => cuerpo.slice(0, n).findLast((b) => 'titulo' in b);
-const nombreDe = (n: number, sangria: string) => {
-  const s = seccionDe(n);
-  return /\d/.test(sangria) ? `Paso ${parseInt(sangria.trim())}` : s && 'titulo' in s ? s.titulo : 'Texto';
-};
+const nombreDe = (l: Lista, i: number) => (l.tipo === 'pasos' ? `Paso ${l.primero + i}` : l.seccion);
+const queEs = (l: Lista) => (l.tipo === 'pasos' ? 'un paso' : l.seccion === 'Registro de pruebas' ? 'una prueba' : /^Notas/.test(l.seccion) ? 'una nota' : 'un renglón');
+const liquidos = Object.keys(GRAMOS_POR_ML).map((id) => ({ id, nombre: etiquetaIngrediente(id).replace('Pure', 'Puré').replace('limon', 'limón') }));
+const enMasa = Object.entries(EN_LA_MASA).map(([id, m]) => ({ id, nombre: etiquetaIngrediente(m.nombre) }));
 ---
 
 <section class="anotar corregir" id="corregir" data-receta={receta.id} data-titulo={r.titulo} data-globitos={JSON.stringify(globitos)}>
@@ -33,7 +36,7 @@ const nombreDe = (n: number, sangria: string) => {
 
   <form id="c-form" novalidate hidden>
     <h2>Corregir la receta</h2>
-    <p class="ayuda">Tocá una cantidad o un texto y escribí. Las cantidades son las de la receta, sin escalar. Los globitos de los pasos cambian solos.</p>
+    <p class="ayuda">Tocá una cantidad o un texto y escribí. Para ordenar, arrastrá de <b>⠿</b>. Las cantidades son las de la receta, sin escalar, y los globitos de los pasos cambian solos.</p>
 
     <div class="editable titulo" data-en="titulo" data-valor={r.titulo} data-nombre="Título"></div>
 
@@ -55,18 +58,19 @@ const nombreDe = (n: number, sangria: string) => {
     {r.ingredientes.map((g, gi) => (
       <>
         {g.grupo && <h4>{g.grupo}</h4>}
-        <ul class="ed-lista">
+        <ul class="ed-lista" data-lista={`ingredientes.${gi}.lista`} data-era={JSON.stringify(g.lista.map((i) => i.nombre))} data-seccion={g.grupo ?? 'Ingredientes'} data-que="un ingrediente" data-en-la-masa={g.lista.some((i) => i.en_la_masa) && !g.fuera_de_la_masa ? 'si' : undefined}>
           {g.lista.map((i, li) => {
             const en = `ingredientes.${gi}.lista.${li}`;
             return (
-              <li class="ed-ing">
-                {i.cantidad !== undefined && (
-                  <span class="ed-peso">
-                    <input inputmode="decimal" autocomplete="off" data-en={`${en}.cantidad`} data-valor={JSON.stringify(i.cantidad)} data-unidad={i.unidad} data-nombre={i.nombre} aria-label={`Cantidad: ${i.nombre}`} />
-                    <span>{i.unidad}</span>
-                  </span>
-                )}
+              <li class="ed-fila" data-i={li} data-id={i.id} data-nombre={i.nombre}>
+                <button type="button" class="ed-manija" aria-label={`Mover ${i.nombre}: arrastrar, o flechas del teclado`}>⠿</button>
                 <div class="ed-textos">
+                  {i.cantidad !== undefined && (
+                    <span class="ed-peso">
+                      <input inputmode="decimal" autocomplete="off" data-en={`${en}.cantidad`} data-valor={JSON.stringify(i.cantidad)} data-unidad={i.unidad} data-nombre={i.nombre} aria-label={`Cantidad: ${i.nombre}`} />
+                      <span>{i.unidad}</span>
+                    </span>
+                  )}
                   <div class="editable" data-en={`${en}.nombre`} data-valor={i.nombre} data-nombre={`Nombre de «${i.nombre}»`}></div>
                   {i.texto && <div class="editable chico" data-en={`${en}.texto`} data-valor={i.texto} data-nombre={`Cuánto: ${i.nombre}`}></div>}
                   {i.alternativa && (
@@ -79,21 +83,39 @@ const nombreDe = (n: number, sangria: string) => {
                   {i.nota && <div class="editable chico" data-en={`${en}.nota`} data-valor={i.nota} data-nombre={`Nota de ${i.nombre}`}></div>}
                   {i.funcion && <div class="editable chico" data-en={`${en}.funcion`} data-valor={i.funcion} data-nombre={`Para qué va ${i.nombre}`}></div>}
                 </div>
+                <button type="button" class="ed-sacar" title="Sacar" aria-label={`Sacar ${i.nombre}`}>🗑</button>
               </li>
             );
           })}
         </ul>
+        <button type="button" class="boton ed-agregar">＋ Agregar un ingrediente</button>
       </>
     ))}
 
-    {cuerpo.map((b, n) =>
-      'titulo' in b ? (
-        <h3>{b.titulo}</h3>
+    {cuerpo.map((p) =>
+      'titulo' in p ? (
+        <h3>{p.titulo}</h3>
+      ) : 'suelto' in p ? (
+        <div class="ed-renglon"><div class="editable" data-en={`renglon.${p.suelto.n}`} data-valor={p.suelto.md} data-nombre="Subtítulo o texto"></div></div>
       ) : (
-        <div class:list={['ed-renglon', { adentro: /^\s+/.test(b.sangria) }]}>
-          <span class="ed-signo" aria-hidden="true">{b.sangria.trim().replace(/^[-*]$/, '•')}</span>
-          <div class="editable" data-en={`renglon.${b.n}`} data-valor={b.md} data-nombre={nombreDe(n, b.sangria)}></div>
-        </div>
+        <>
+          <ul class="ed-lista" data-lista={`lista.${p.lista.k}`} data-era={JSON.stringify(p.lista.items.map((i) => i.md))} data-seccion={p.lista.seccion} data-que={queEs(p.lista)} data-primero={p.lista.tipo === 'pasos' ? p.lista.primero : undefined} data-sigue={p.lista.sigue ? 'si' : undefined}>
+            {p.lista.items.map((item: Item, i: number) => (
+              <li class="ed-fila" data-i={i} data-nombre={nombreDe(p.lista, i)}>
+                <button type="button" class="ed-manija" aria-label={`Mover ${nombreDe(p.lista, i)}: arrastrar, o flechas del teclado`}><span class="ed-num"></span>⠿</button>
+                <div class="ed-textos">
+                  {[item, ...item.hijos].map((x: Renglon, h: number) => (
+                    <div class:list={['ed-renglon', { adentro: h > 0 }]}>
+                      <div class="editable" data-en={`renglon.${x.n}`} data-valor={x.md} data-nombre={nombreDe(p.lista, i)}></div>
+                    </div>
+                  ))}
+                </div>
+                <button type="button" class="ed-sacar" title="Sacar" aria-label={`Sacar ${nombreDe(p.lista, i)}`}>🗑</button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" class="boton ed-agregar">＋ Agregar {queEs(p.lista)}</button>
+        </>
       ),
     )}
 
@@ -103,6 +125,50 @@ const nombreDe = (n: number, sangria: string) => {
       <button class="boton guardar" type="submit" id="c-guardar">Guardar</button>
     </div>
   </form>
+
+  <template id="c-nuevo-ingrediente">
+    <li class="ed-fila nuevo">
+      <button type="button" class="ed-manija" aria-label="Mover: arrastrar, o flechas del teclado">⠿</button>
+      <div class="ed-textos">
+        <div class="editable" data-campo="nombre" data-guia="Qué ingrediente es"></div>
+        <div class="ed-medida">
+          <input inputmode="decimal" autocomplete="off" data-campo="cantidad" placeholder="Peso" aria-label="Cantidad" />
+          <span class="chips" data-elegir="unidad">
+            <button class="chip" type="button" data-valor="g">g</button>
+            <button class="chip" type="button" data-valor="ml">ml</button>
+            <button class="chip" type="button" data-valor="nada">Sin peso</button>
+          </span>
+        </div>
+        <div class="editable chico" data-campo="texto" data-guia="Cuánto: a gusto, un puñado…" hidden></div>
+        <div class="ed-pregunta" data-ver="liquido" hidden>
+          <span class="rotulo">¿Qué líquido es? <small>para saber cuánto pesa</small></span>
+          <div class="chips" data-elegir="liquido">{liquidos.map((l) => <button class="chip" type="button" data-valor={l.id}>{l.nombre}</button>)}</div>
+        </div>
+        <div class="ed-pregunta" data-ver="masa" hidden>
+          <span class="rotulo">¿Qué es en la masa? <small>para la hidratación</small></span>
+          <div class="chips" data-elegir="masa">
+            {enMasa.map((m) => <button class="chip" type="button" data-valor={m.id}>{m.nombre}</button>)}
+            <button class="chip" type="button" data-valor="">Otra cosa</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="ed-sacar" title="Sacar" aria-label="Sacar el ingrediente nuevo">🗑</button>
+    </li>
+  </template>
+  <template id="c-nuevo-renglon">
+    <li class="ed-fila nuevo">
+      <button type="button" class="ed-manija" aria-label="Mover: arrastrar, o flechas del teclado"><span class="ed-num"></span>⠿</button>
+      <div class="ed-textos"><div class="ed-renglon"><div class="editable" data-campo="md" data-guia="Escribí acá…"></div></div></div>
+      <button type="button" class="ed-sacar" title="Sacar" aria-label="Sacar el renglón nuevo">🗑</button>
+    </li>
+  </template>
+
+  <dialog id="c-cual" aria-labelledby="c-cual-titulo">
+    <h2 id="c-cual-titulo">¿La cantidad de qué?</h2>
+    <p class="ayuda">Entra en el texto como un globito, y escala con la receta.</p>
+    <div class="ed-opciones" id="c-opciones"></div>
+    <button class="boton" type="button" id="c-cual-cerrar">Cancelar</button>
+  </dialog>
 
   <dialog id="c-repaso" aria-labelledby="c-repaso-titulo">
     <h2 id="c-repaso-titulo">Esto va a cambiar</h2>
@@ -127,284 +193,5 @@ const nombreDe = (n: number, sangria: string) => {
 </section>
 
 <script>
-  import { dato, elemento, todos } from '../lib/dom.ts';
-  import { conUnidad, escribirCantidad, esCantidad, esRenglon, faltantes, huella, LARGO, LARGO_LINK, leerCantidad, linkDeCorreccion, revisarCorreccion, type Cambio } from '../lib/correccion.ts';
-  import type { Cantidad } from '../lib/escala.ts';
-  import { ponerError, quitarError } from '../lib/globo.ts';
-  import { escribirRenglon, leerRenglon, soloTexto, type Trozo } from '../lib/renglon.ts';
-
-  interface Globito {
-    en: string; // dónde está esa cantidad, o '' si no se corrige acá
-    unidad?: string;
-    valor: string | Cantidad;
-  }
-  const caja = elemento('corregir', HTMLElement);
-  const abrir = elemento('c-abrir', HTMLButtonElement);
-  const form = elemento('c-form', HTMLFormElement);
-  const enviado = elemento('c-enviado', HTMLElement);
-  const repaso = elemento('c-repaso', HTMLDialogElement);
-  const guardar = elemento('c-guardar', HTMLButtonElement);
-  const campos = todos('[data-en]', form);
-  const globitos: Record<string, Globito> = JSON.parse(dato(caja, 'globitos'));
-  const cambios = new Map<string, string | Cantidad>(); // por lugar, solo lo distinto
-  let link = '';
-  let volverA = 0; // hasta dónde estaba bajada la página
-
-  const campoDe = (en: string) => campos.find((c) => c.dataset.en === en);
-  const original = (c: HTMLElement): string | Cantidad => (esCantidad(dato(c, 'en')) ? JSON.parse(dato(c, 'valor')) : dato(c, 'valor'));
-
-  // --- De la receta a la pantalla, y al revés ---
-  function textoDeGlobito(id: string): string {
-    const g = globitos[id];
-    return g ? conUnidad((g.en && cambios.get(g.en)) || g.valor, g.unidad) : id;
-  }
-  function dibujar(trozos: Trozo[]): Node[] {
-    return trozos.map((t) => {
-      if (t.tipo === 'texto') return document.createTextNode(t.texto);
-      if ('dentro' in t) {
-        const el = document.createElement(t.tipo === 'negrita' ? 'b' : 'i');
-        el.append(...dibujar(t.dentro));
-        return el;
-      }
-      const el = document.createElement('span');
-      el.contentEditable = 'false';
-      el.className = 'globito';
-      if (t.tipo === 'dato') {
-        el.dataset.id = t.id;
-        el.textContent = textoDeGlobito(t.id);
-      } else {
-        el.dataset.md = t.md;
-        el.textContent = t.texto;
-      }
-      return el;
-    });
-  }
-  function leer(nodo: Node): Trozo[] {
-    return [...nodo.childNodes].flatMap((n): Trozo[] => {
-      if (n instanceof Text) return [{ tipo: 'texto', texto: n.data }];
-      if (!(n instanceof HTMLElement)) return [];
-      if (n.dataset.id) return [{ tipo: 'dato', id: n.dataset.id }];
-      if (n.dataset.md) return [{ tipo: 'link', texto: n.textContent ?? '', md: n.dataset.md }];
-      if (n.matches('b, strong')) return [{ tipo: 'negrita', dentro: leer(n) }];
-      if (n.matches('i, em')) return [{ tipo: 'cursiva', dentro: leer(n) }];
-      if (n.matches('br')) return [{ tipo: 'texto', texto: ' ' }];
-      return leer(n);
-    });
-  }
-  function escribir(c: HTMLElement, valor: string | Cantidad) {
-    if (c instanceof HTMLInputElement) c.value = typeof valor === 'string' ? valor : escribirCantidad(valor);
-    else if (esRenglon(dato(c, 'en'))) c.replaceChildren(...dibujar(leerRenglon(String(valor))));
-    else c.textContent = String(valor);
-  }
-  // Lo que dice el campo ahora; null si es una cantidad que no se entiende.
-  function valorDe(c: HTMLElement): string | Cantidad | null {
-    if (c instanceof HTMLInputElement) return leerCantidad(c.value);
-    if (esRenglon(dato(c, 'en'))) return escribirRenglon(leer(c));
-    return (c.textContent ?? '').replace(/\s+/g, ' ').trim();
-  }
-
-  // --- El borrador, en este navegador ---
-  const CLAVE = `correccion:${dato(caja, 'receta')}`;
-  const listaDeCambios = (): Cambio[] =>
-    [...cambios].flatMap(([en, va]) => {
-      const c = campoDe(en);
-      return c ? [{ en, era: huella(original(c)), va }] : [];
-    });
-  function guardarBorrador() {
-    try {
-      if (cambios.size) localStorage.setItem(CLAVE, JSON.stringify(listaDeCambios()));
-      else localStorage.removeItem(CLAVE);
-    } catch {}
-  }
-  // Se retoma solo lo que sigue valiendo: si la receta ya cambió ahí, se descarta.
-  function leerBorrador() {
-    try {
-      const guardado: Cambio[] = JSON.parse(localStorage.getItem(CLAVE) ?? '[]');
-      for (const { en, era, va } of guardado) {
-        const c = campoDe(en);
-        if (c && huella(original(c)) === era) cambios.set(en, va);
-      }
-    } catch {}
-  }
-
-  // --- Seguir lo que se toca ---
-  function contar() {
-    const n = cambios.size;
-    const texto = n === 1 ? '1 cambio' : `${n} cambios`;
-    elemento('c-cuantos', HTMLElement).textContent = n ? texto : 'Sin cambios';
-    guardar.disabled = !n && !form.querySelector('[aria-invalid]');
-    abrir.textContent = n ? `✏️ Seguir corrigiendo (${texto})` : '✏️ Corregir esta receta';
-  }
-  function pintarGlobitos() {
-    for (const g of todos('.globito[data-id]', form)) g.textContent = textoDeGlobito(dato(g, 'id'));
-  }
-  function anotar(c: HTMLElement) {
-    quitarError(c);
-    const en = dato(c, 'en');
-    const valor = valorDe(c);
-    const igual = valor === null || huella(valor) === huella(original(c));
-    if (igual) cambios.delete(en);
-    else cambios.set(en, valor);
-    c.classList.toggle('cambiado', !igual);
-    if (esCantidad(en)) pintarGlobitos();
-    guardarBorrador();
-    contar();
-  }
-  function deshacer(en: string) {
-    const c = campoDe(en);
-    if (!c) return;
-    escribir(c, original(c));
-    anotar(c);
-  }
-  // Qué está mal en un campo, o null si está bien.
-  function problema(c: HTMLElement): string | null {
-    const v = valorDe(c);
-    if (v === null) return 'Poné solo el número: 250, 4,5 o 2 a 3.';
-    if (typeof v !== 'string') return null;
-    if (!v) return 'No puede quedar vacío.';
-    if (v.length > LARGO) return `Es muy largo: hasta ${LARGO} letras.`;
-    if (esRenglon(dato(c, 'en'))) {
-      const [falta] = faltantes(dato(c, 'valor'), v);
-      const id = /^\{(.+)\}$/.exec(falta ?? '')?.[1];
-      if (falta) return `Se borró ${id ? `la cantidad «${textoDeGlobito(id)}»` : 'un link'}, y tiene que quedar.`;
-    }
-    return null;
-  }
-  function controlar(c: HTMLElement, conFoco = true): boolean {
-    const p = problema(c);
-    if (!p) return true;
-    ponerError(c, p, conFoco);
-    // El globo trae el arreglo en un toque.
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = 'Dejarlo como estaba';
-    b.addEventListener('click', () => deshacer(dato(c, 'en')));
-    c.nextElementSibling?.append(' ', b);
-    contar();
-    return false;
-  }
-
-  for (const c of campos) {
-    if (!(c instanceof HTMLInputElement)) {
-      c.contentEditable = 'true';
-      c.setAttribute('role', 'textbox');
-      c.setAttribute('aria-label', dato(c, 'nombre'));
-      // Un renglón es un renglón: Enter termina, y lo pegado entra como texto.
-      c.addEventListener('beforeinput', (e) => {
-        if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') {
-          e.preventDefault();
-          c.blur();
-        } else if (e.inputType.startsWith('format')) e.preventDefault();
-      });
-      c.addEventListener('paste', (e) => {
-        e.preventDefault();
-        const lugar = getSelection()?.getRangeAt(0);
-        if (!lugar) return;
-        lugar.deleteContents();
-        lugar.insertNode(document.createTextNode((e.clipboardData?.getData('text/plain') ?? '').replace(/\s+/g, ' ')));
-        lugar.collapse(false);
-        anotar(c);
-      });
-      c.addEventListener('drop', (e) => e.preventDefault());
-    } else {
-      c.addEventListener('focus', () => c.select());
-      c.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter') return;
-        e.preventDefault();
-        c.blur();
-      });
-    }
-    c.addEventListener('input', () => anotar(c));
-    // Al salir del campo se avisa enseguida. Si el globo ya está, no se rehace: se
-    // perdería el toque en su botón.
-    c.addEventListener('blur', () => {
-      if (!c.hasAttribute('aria-invalid')) controlar(c, false);
-    });
-  }
-
-  // --- Abrir, repasar, guardar y volver ---
-  function mostrar(que: 'boton' | 'form' | 'enviado') {
-    abrir.hidden = que !== 'boton';
-    abrir.setAttribute('aria-expanded', String(que === 'form'));
-    form.hidden = que !== 'form';
-    enviado.hidden = que !== 'enviado';
-    document.body.classList.toggle('corrigiendo', que === 'form');
-  }
-  function empezar() {
-    for (const c of campos) {
-      quitarError(c);
-      const nuevo = cambios.get(dato(c, 'en'));
-      escribir(c, nuevo ?? original(c));
-      c.classList.toggle('cambiado', nuevo !== undefined);
-    }
-    contar();
-    volverA = window.scrollY;
-    mostrar('form');
-    window.scrollTo(0, 0);
-  }
-  function salir(a: 'boton' | 'enviado') {
-    mostrar(a);
-    window.scrollTo(0, volverA);
-  }
-  function contarCambio(en: string, va: string | Cantidad): string {
-    const c = campoDe(en);
-    if (!c) return en;
-    const nombre = dato(c, 'nombre');
-    if (esCantidad(en)) return `${nombre}: ${conUnidad(original(c), c.dataset.unidad)} → ${conUnidad(va, c.dataset.unidad)}`.replace(/(\d) (g|ml)/g, '$1\u00a0$2');
-    return `${nombre}: ${esRenglon(en) ? soloTexto(leerRenglon(String(va)), textoDeGlobito) : String(va)}`;
-  }
-  const recortar = (t: string) => (t.length > 90 ? `${t.slice(0, 90).trimEnd()}…` : t);
-  function pintarRepaso() {
-    const lista = elemento('c-cambios', HTMLUListElement);
-    lista.replaceChildren(
-      ...[...cambios].map(([en, va]) => {
-        const li = document.createElement('li');
-        const texto = document.createElement('span');
-        texto.textContent = contarCambio(en, va);
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'boton';
-        b.textContent = 'Deshacer';
-        b.addEventListener('click', () => {
-          deshacer(en);
-          if (cambios.size) pintarRepaso();
-          else repaso.close();
-        });
-        li.append(texto, b);
-        return li;
-      }),
-    );
-    const c = revisarCorreccion({ tipo: 'correccion', receta: dato(caja, 'receta'), cambios: listaDeCambios() });
-    link = linkDeCorreccion(c, dato(caja, 'titulo'), [...cambios].map(([en, va]) => recortar(contarCambio(en, va))));
-    const largo = link.length > LARGO_LINK;
-    elemento('c-largo', HTMLElement).hidden = !largo;
-    elemento('c-mandar', HTMLButtonElement).disabled = largo;
-  }
-
-  abrir.addEventListener('click', empezar);
-  elemento('c-salir', HTMLButtonElement).addEventListener('click', () => salir('boton'));
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    for (const c of campos) if (!controlar(c)) return c.scrollIntoView({ block: 'center' });
-    if (!cambios.size) return contar();
-    pintarRepaso();
-    repaso.showModal();
-  });
-  elemento('c-seguir', HTMLButtonElement).addEventListener('click', () => repaso.close());
-  elemento('c-mandar', HTMLButtonElement).addEventListener('click', () => {
-    window.open(link, '_blank', 'noopener');
-    repaso.close();
-    salir('enviado');
-  });
-  elemento('c-reabrir', HTMLButtonElement).addEventListener('click', () => window.open(link, '_blank', 'noopener'));
-  elemento('c-corregir', HTMLButtonElement).addEventListener('click', empezar);
-  elemento('c-listo', HTMLButtonElement).addEventListener('click', () => {
-    cambios.clear();
-    guardarBorrador();
-    contar();
-    mostrar('boton');
-  });
-
-  leerBorrador();
-  contar();
+  import '../lib/editor.ts';
 </script>

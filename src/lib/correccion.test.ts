@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { escribirCantidad, faltantes, huella, leerCantidad, linkDeCorreccion, renglonesDe, revisarCorreccion, type Cambio } from './correccion.ts';
+import { escribirCantidad, faltantes, huella, leerCantidad, idNuevo, linkDeCorreccion, revisarCorreccion, type Cambio, type Orden } from './correccion.ts';
 import { parse } from 'yaml';
 import { corregir } from './corregir.ts';
+import { listasDe, ordenarListas, renglonesDe } from './cuerpo.ts';
 import { datosDelIssue } from './github.ts';
 import { escribirRenglon, fijos, leerRenglon } from './renglon.ts';
 
@@ -49,10 +50,72 @@ test('cambia solo lo pedido', () => {
   assert.equal(pedir(c('renglon.5', 'Uno.', 'Dos.')), MD.replace('- Uno.', '- Dos.'));
 });
 
+const ordenar = (...ordenes: Orden[]) => corregir(MD, revisarCorreccion({ tipo: 'correccion', receta: 'pan', ordenes }));
+const PASOS = huella(['**Mezclar.** Poné {sal} de sal.', 'Hornear, ver [otra](../otra/).']);
+
+test('ordenar, agregar y sacar ingredientes', () => {
+  const era = huella(['Sal', 'Agua']);
+  const [antes, sal, agua, despues] = MD.split(/(?=      - id: sal)|(?=      - id: agua)|(?=---\n\n## Proc)/);
+  const en = 'ingredientes.0.lista';
+  assert.equal(ordenar({ en, era, orden: [1, 0] }), antes + agua + sal + despues);
+  assert.equal(ordenar({ en, era, orden: [1] }), antes + agua + despues);
+  assert.equal(
+    ordenar({ en, era, orden: [0, { id: 'leche', nombre: 'Leche: entera', cantidad: [20, 30], unidad: 'ml', liquido: 'leche', en_la_masa: 'leche' }, 1] }),
+    `${antes}${sal}      - id: leche\n        nombre: "Leche: entera"\n        cantidad: [20, 30]\n        unidad: ml\n        liquido: leche\n        en_la_masa: leche\n${agua}${despues}`,
+  );
+  assert.throws(() => ordenar({ en, era: 'x', orden: [1, 0] }), /Recargala/);
+  assert.throws(() => ordenar({ en, era, orden: [5] }), /Recargala/);
+});
+
+test('ordenar, agregar y sacar pasos: se numeran solos', () => {
+  assert.equal(
+    ordenar({ en: 'lista.0', era: PASOS, orden: [1, 'Usar {sal} y *esto*', 0] }),
+    MD.replace('1. **Mezclar.** Poné {sal} de sal.\n2. Hornear, ver [otra](../otra/).', '1. Hornear, ver [otra](../otra/).\n2. Usar {sal} y *esto*\n3. **Mezclar.** Poné {sal} de sal.'),
+  );
+  assert.throws(() => ordenar({ en: 'lista.0', era: PASOS, orden: [0, 7] }), /Recargala/);
+});
+
+test('un texto y el orden, en el mismo pedido', () => {
+  const r = corregir(MD, revisarCorreccion({ tipo: 'correccion', receta: 'pan', cambios: [c('renglon.1', '**Mezclar.** Poné {sal} de sal.', 'Mezclar.'), c('ingredientes.0.lista.0.nombre', 'Sal', 'Sal fina')], ordenes: [{ en: 'lista.0', era: PASOS, orden: [1, 0] }, { en: 'ingredientes.0.lista', era: huella(['Sal', 'Agua']), orden: [1, 0] }] }));
+  assert.match(r, /1\. Hornear, .*\n2\. Mezclar\.\n/);
+  assert.match(r, /nombre: Agua[\s\S]*nombre: Sal fina/);
+});
+
+test('las tandas de pasos siguen la cuenta, y lo que cuelga va con su renglón', () => {
+  const md = '## P\n\n**A**\n\n1. a\n2. b\n\n**B**\n\n3. c\n4. d\n\n## Notas\n\n- x\n\n  | t |\n\n  fin\n- y\n  - z\n- w\n';
+  assert.deepEqual(listasDe(md).map((l) => [l.tipo, l.primero, l.sigue, l.items.length]), [['pasos', 1, false, 2], ['pasos', 3, true, 2], ['puntos', 0, false, 3]]);
+  assert.equal(ordenarListas(md, new Map([[0, ['nuevo', 1, 0]]])), md.replace('1. a\n2. b', '1. nuevo\n2. b\n3. a').replace('3. c\n4. d', '4. c\n5. d'));
+  assert.equal(ordenarListas(md, new Map([[2, [1, 0]]])), md.replace('- x\n\n  | t |\n\n  fin\n- y\n  - z\n- w', '- y\n  - z\n- x\n\n  | t |\n\n  fin'));
+});
+
+test('una cantidad no queda pegada a la palabra de al lado', () => {
+  assert.match(ordenar({ en: 'lista.0', era: PASOS, orden: [0, 'con{sal}de sal, ({agua}) y {agua}.'] }), /\n2\. con \{sal\} de sal, \(\{agua\}\) y \{agua\}\.\n/);
+});
+
+test('un ingrediente nuevo tiene su nombre corto', () => {
+  assert.equal(idNuevo('Azúcar rubia (o mascabo)', []), 'azucar-rubia');
+  assert.equal(idNuevo('Sal, fina', ['sal', 'sal-2']), 'sal-3');
+  assert.equal(idNuevo('¿?', []), 'ingrediente');
+});
+
+test('un orden que no cumple se rechaza', () => {
+  const con = (orden: unknown[], en = 'ingredientes.0.lista') => () => revisarCorreccion({ tipo: 'correccion', receta: 'pan', ordenes: [{ en, era: 'x', orden }] });
+  assert.throws(con([]), /vacía/);
+  assert.throws(con([0, 0]), /repite/);
+  assert.throws(con([-1]), /no se entiende/);
+  assert.throws(con(['texto']), /no se entiende/);
+  assert.throws(con([0], 'categorias'), /no se entiende/);
+  assert.throws(con([{ id: 'x', nombre: 'Leche', cantidad: 5, unidad: 'ml' }]), /qué líquido/);
+  assert.throws(con([{ id: 'x', nombre: 'Leche', cantidad: 5, unidad: 'taza' }]), /unidad/);
+  assert.throws(con([{ id: '../x', nombre: 'a', texto: 'b' }]), /no se entiende/);
+  assert.throws(con([0, 'ver [x](https://malo.com)'], 'lista.0'), /links/);
+  assert.throws(con([{ id: 'x' }], 'lista.0'), /no se entiende/);
+});
+
 test('un texto con signos no rompe el encabezado', () => {
   const r = pedir(c('ingredientes.0.lista.0.nota', 'estimación', 'ojo: "poca" # [ver] {x}'));
   assert.match(r, /nota: 'ojo: "poca" # \[ver\] \{x\}'|nota: "ojo: /);
-  assert.equal(corregir(r, { tipo: 'correccion', receta: 'pan', cambios: [c('ingredientes.0.lista.0.nota', 'ojo: "poca" # [ver] {x}', 'estimación')] }).includes('estimación'), true);
+  assert.equal(corregir(r, { tipo: 'correccion', receta: 'pan', cambios: [c('ingredientes.0.lista.0.nota', 'ojo: "poca" # [ver] {x}', 'estimación')], ordenes: [] }).includes('estimación'), true);
 });
 
 test('si la receta cambió en el medio, no se pisa', () => {
@@ -61,9 +124,9 @@ test('si la receta cambió en el medio, no se pisa', () => {
   assert.throws(() => pedir(c('renglon.1', 'otra cosa', 'x')), /Recargala/);
 });
 
-test('un paso no puede perder sus cantidades ni sus links', () => {
-  assert.throws(() => pedir(c('renglon.1', '**Mezclar.** Poné {sal} de sal.', 'Poné sal.')), /cantidad o un link/);
-  assert.throws(() => pedir(c('renglon.2', 'Hornear, ver [otra](../otra/).', 'Ver [otra](https://malo.com).')), /cantidad o un link/);
+test('un paso no puede perder sus links ni traer otros', () => {
+  assert.throws(() => pedir(c('renglon.2', 'Hornear, ver [otra](../otra/).', 'Ver [otra](https://malo.com).')), /link/);
+  assert.throws(() => pedir(c('renglon.2', 'Hornear, ver [otra](../otra/).', 'Hornear.')), /link/);
   assert.deepEqual(faltantes('{sal} y {sal} y {agua}', '{sal}'), ['{agua}', '{sal}']);
 });
 
@@ -108,9 +171,10 @@ for (const f of readdirSync(DIR).filter((x) => x.endsWith('.md'))) {
     const partir = (t: string) => [t.split('\n---\n')[0].slice(4), t.split('\n---\n').slice(1).join('\n---\n')];
     const md = readFileSync(new URL(f, DIR), 'utf8').replaceAll('\r\n', '\n');
     const [antes, cuerpo] = partir(md);
-    const [ahora, mismo] = partir(corregir(md, { tipo: 'correccion', receta: 'x', cambios: [] }));
+    const [ahora, mismo] = partir(corregir(md, { tipo: 'correccion', receta: 'x', cambios: [], ordenes: [] }));
     assert.deepEqual(parse(ahora), parse(antes));
     assert.equal(mismo, cuerpo);
+    assert.equal(ordenarListas(cuerpo, new Map()).replace(/^\d+\./gm, '#.'), cuerpo.replace(/^\d+\./gm, '#.'));
     for (const r of renglonesDe(cuerpo).values()) {
       const escrito = escribirRenglon(leerRenglon(r));
       assert.deepEqual(fijos(leerRenglon(escrito)), fijos(leerRenglon(r)));

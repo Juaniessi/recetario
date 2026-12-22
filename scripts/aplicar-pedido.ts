@@ -42,8 +42,7 @@ function aplicar(datos: unknown) {
     const c = revisarCorreccion(datos);
     const archivo = archivoDe(c.receta);
     writeFileSync(archivo, corregir(readFileSync(archivo, 'utf8'), c));
-    const cuantos = c.cambios.length === 1 ? '1 cambio' : `${c.cambios.length} cambios`;
-    return { receta: c.receta, mensaje: `Receta corregida: ${c.receta} (${cuantos})`, aviso: `la receta quedó corregida, con ${cuantos}.` };
+    return { receta: c.receta, mensaje: `Receta corregida: ${c.receta}`, aviso: 'la receta quedó corregida.' };
   }
   const p = revisar(datos);
   const archivo = archivoDe(p.receta);

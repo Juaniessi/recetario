@@ -27,7 +27,9 @@ No hay backend ni base de datos: el escalado y los filtros corren en el navegado
 | `src/lib/filtros.ts` | Cuentas de los filtros del inicio |
 | `src/components/AnotarPrueba.astro` | El formulario «Anotar una prueba», al final de cada receta |
 | `src/components/MarcarReceta.astro` | El cuadro «Cómo está esta receta»: probada, de la casa o en desuso |
-| `src/components/CorregirReceta.astro` | La edición de cantidades y textos: ocupa el lugar de la receta mientras se corrige |
+| `src/components/CorregirReceta.astro`, `src/lib/editor.ts` | La pantalla para corregir la receta, y lo que hace: ocupa el lugar de la receta mientras se corrige |
+| `src/lib/arrastrar.ts` | Ordenar una lista arrastrando de la manija, o con las flechas del teclado |
+| `src/lib/cuerpo.ts` | Los pasos y las notas del archivo vistos como listas: ordenarlos, agregar, sacar y numerar |
 | `src/lib/correccion.ts`, `src/lib/corregir.ts` | El pedido de corrección, y escribirlo en el archivo sin mover lo demás |
 | `src/lib/renglon.ts` | Un paso o una nota en trozos (texto, cantidad, link, negrita), para editarlo sin ver Markdown |
 | `src/lib/github.ts` | El issue de GitHub en el que viaja un pedido: armar el link y leerlo |
@@ -166,9 +168,12 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
 - **«Cómo está esta receta»**: Juan la marca desde el celular como probada, de la casa o
   en desuso (con un buscador para elegir la que la reemplaza). Va por el mismo camino.
   El pedido lleva solo lo que cambió, y marcar «De la casa» saca «En desuso» y al revés.
-- **«Corregir esta receta»**, primera etapa: cantidades, título, datos, ingredientes, notas y
-  pasos. Las cantidades de los pasos son globitos que no se escriben a mano y no se pueden
-  perder. Cada cambio lleva la huella de lo que había: si la receta cambió en el medio, se
+- **«Corregir esta receta»**: cantidades, título, datos, ingredientes, notas y pasos; y además
+  ordenar arrastrando, agregar y sacar. Las cantidades de los pasos son globitos que no se
+  escriben a mano: se meten con el botón «＋ Cantidad» y, si se borra uno, pregunta. Si se saca un
+  ingrediente que un paso nombra, no deja guardar hasta corregir ese paso. Los pasos se numeran
+  solos, también cuando siguen la cuenta después de un subtítulo. Se ordena dentro de cada lista,
+  y ninguna puede quedar vacía. Cada cambio lleva la huella de lo que había: si la receta cambió en el medio, se
   rechaza y no se pisa nada. Lo corregido queda en el navegador hasta que se manda. No se
   tocan desde ahí las categorías, el molde, la fuente ni las tablas.
 
@@ -176,9 +181,9 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
 
 - **Editar desde el celular** (22/12/2026, a partir del panel de los feriados).
   Hecho: seguridad, TypeScript, «Anotar una prueba» (probada por Juan en su celular el
-  22/12), el % por ingrediente, «Cómo está esta receta» (probada por él el 22/12) y la
-  primera etapa de «Corregir esta receta». Sigue la segunda: arrastrar para ordenar, y
-  agregar y sacar ingredientes, pasos y notas. No hace falta cargar
+  22/12), el % por ingrediente, «Cómo está esta receta» (probada por él el 22/12),
+  «Corregir esta receta» (cantidades y textos, probada por él el 22/12) y su segunda etapa:
+  ordenar, agregar y sacar. Falta que Juan pruebe esta última en el celular. No hace falta cargar
   recetas nuevas desde ahí: Juan pasa el reel y Claude la escribe.
 - **Ajuste del repo que hace Juan**: Settings → General → Features → Issues →
   «Creation allowed by: Collaborators only», para que nadie más pueda crear issues.

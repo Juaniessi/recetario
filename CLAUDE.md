@@ -123,8 +123,8 @@ preguntarle a Juan, porque otro repo había dejado una guardada.
 ## Lo que Juan anota desde el celular
 
 Desde el 22/12/2026 cada receta tiene «Anotar una prueba», «Cómo está esta receta»
-(probada, de la casa, en desuso) y «Corregir esta receta». Lo aprueba Juan en GitHub y lo escribe el workflow
-«Pedidos», sin pasar por la PC. Entonces:
+(probada, de la casa, en desuso) y «Corregir esta receta» (cantidades, textos, ordenar, agregar
+y sacar). Lo aprueba Juan en GitHub y lo escribe el workflow «Pedidos», sin pasar por la PC. Entonces:
 
 - **Antes de tocar una receta, `git pull`**: puede tener pruebas, marcas o correcciones nuevas.
 - Juan no escribe recetas: pasa el reel y Claude la arma. Él las corrige con la

@@ -54,7 +54,8 @@ function escribir(trozos: Trozo[]): string {
 }
 
 export function escribirRenglon(trozos: Trozo[]): string {
-  const md = escribir(trozos).replace(/ {2,}/g, ' ').trim();
+  // Una cantidad pegada a una palabra lleva su espacio.
+  const md = escribir(trozos).replace(/(\{[a-z0-9-]+\})(?=\p{L})/gu, '$1 ').replace(/(\p{L})(?=\{[a-z0-9-]+\})/gu, '$1 ').replace(/ {2,}/g, ' ').trim();
   // Un signo al principio lo convertiría en título, lista o cita.
   return md.replace(/^([#>+-])/, '\\$1').replace(/^(\d+)\.(?=\s|$)/, '$1\\.');
 }
@@ -67,38 +68,3 @@ export function fijos(trozos: Trozo[]): string[] {
 // Sin signos, con cada cantidad escrita.
 export const soloTexto = (trozos: Trozo[], dato: (id: string) => string): string =>
   trozos.map((t) => (t.tipo === 'dato' ? dato(t.id) : 'dentro' in t ? soloTexto(t.dentro, dato) : t.texto)).join('');
-
-// Los renglones que se pueden corregir de una receta, sin tablas ni títulos. «n» cuenta
-// los que tienen algo escrito: así no importan las líneas en blanco del principio.
-export interface Renglon {
-  n: number;
-  sangria: string; // "", "1. ", "  - "
-  md: string;
-}
-export type Bloque = { titulo: string } | Renglon;
-
-export function bloques(cuerpo: string): Bloque[] {
-  return cuerpo
-    .replaceAll('\r\n', '\n')
-    .split('\n')
-    .filter((l) => l.trim())
-    .flatMap((l, n): Bloque[] => {
-      const titulo = /^#+\s+(.*)$/.exec(l)?.[1];
-      if (titulo) return [{ titulo }];
-      if (/^\s*\|/.test(l)) return [];
-      const [, sangria, md] = /^(\s*(?:\d+\.\s+|[-*]\s+)?)(.*)$/.exec(l) ?? ['', '', l];
-      return [{ n, sangria, md }];
-    });
-}
-
-// Cambia el renglón n. Lo demás queda igual.
-export function cambiarRenglon(cuerpo: string, n: number, md: string): string {
-  let i = -1;
-  return cuerpo
-    .split('\n')
-    .map((l) => {
-      if (!l.trim() || ++i !== n) return l;
-      return (/^\s*(?:\d+\.\s+|[-*]\s+)?/.exec(l)?.[0] ?? '') + md;
-    })
-    .join('\n');
-}

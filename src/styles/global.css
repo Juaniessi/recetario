@@ -223,33 +223,56 @@ body.corrigiendo main > :not(.corregir) { display: none !important; }
 body.corrigiendo #pantalla { display: none !important; }
 .corregir form { padding-bottom: 0; }
 .corregir h4 { margin: 14px 0 4px; }
-.ed-lista { list-style: none; margin: 0; padding: 0; }
+.ed-lista { list-style: none; position: relative; margin: 0; padding: 0; }
 .ed-lista li { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--borde); }
-.ed-ing { display: grid; grid-template-columns: 6.7em minmax(0, 1fr); gap: 10px; align-items: start; }
-.ed-ing > .ed-textos:only-child { grid-column: 1 / -1; }
-.ed-renglon > .globo { grid-column: 2; }
+/* Una fila: manija, lo que se corrige y el tachito. La manija es alta: se agarra fácil. */
+.ed-lista li.ed-fila { display: grid; grid-template-columns: 34px minmax(0, 1fr) 36px; gap: 4px; align-items: start; background: var(--superficie); }
+.ed-manija, .ed-sacar { min-height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.ed-manija { align-self: stretch; display: flex; flex-direction: column; align-items: center; padding-top: 7px; color: var(--suave); cursor: grab; touch-action: none; -webkit-touch-callout: none; font-size: 1.25rem; line-height: 1.2; }
+.ed-num { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.ed-sacar { opacity: 0.6; }
+.ed-fila.arrastrando { position: relative; z-index: 6; opacity: 0.92; border-radius: 12px; box-shadow: 0 10px 28px rgb(35 37 46 / 0.28); }
+.arrastrando .ed-manija { cursor: grabbing; }
+.ed-raya { position: absolute; z-index: 5; left: 0; right: 0; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--acento); pointer-events: none; }
+.ed-fila.recien, .ed-fila.nuevo { box-shadow: inset 4px 0 0 #f3c93f; border-radius: 6px; }
+.ed-lista li.sacado { display: block; background: #eef0f5; border-radius: 10px; }
+.sacado > :not(.ed-aviso) { display: none !important; }
+.ed-aviso { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 10px; color: #555a68; }
+.ed-agregar { width: 100%; margin: 8px 0 4px; border-style: dashed; color: var(--acento); font-weight: 600; }
+.ed-medida { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.corregir .ed-medida input { width: 6.4em; min-height: 44px; text-align: right; font-weight: 600; }
+.ed-pregunta { margin-top: 10px; }
+.ed-renglon { position: relative; }
+.ed-renglon.adentro { margin: 4px 0 0 0.8em; }
+.ed-meter { position: absolute; z-index: 3; right: 4px; bottom: calc(100% - 4px); height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--acento); color: #fff; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgb(35 37 46 / 0.25); user-select: none; }
+.ed-opciones { display: grid; gap: 6px; margin-bottom: 14px; }
+.ed-opciones .boton { text-align: left; }
 .ed-peso .globo { position: absolute; z-index: 3; top: 100%; left: 0; width: 270px; }
-.ed-peso { position: relative; display: flex; align-items: center; gap: 6px; }
-.corregir .ed-peso input { width: 5.8em; flex: none; min-height: 42px; padding: 4px 8px; text-align: right; font-weight: 600; }
-.ed-peso.alternativa { flex-wrap: wrap; color: var(--suave); font-size: 0.92rem; }
-.ed-renglon { display: grid; grid-template-columns: 1.7em minmax(0, 1fr); margin: 4px 0; }
-.ed-renglon.adentro { margin-left: 1.4em; }
-.ed-signo { padding-top: 7px; color: var(--suave); font-variant-numeric: tabular-nums; }
+.ed-peso { position: relative; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.corregir .ed-peso input { width: 6.4em; flex: none; min-height: 42px; padding: 4px 8px; text-align: right; font-weight: 600; }
+.ed-peso.alternativa { flex-wrap: wrap; margin: 4px 0 0; color: var(--suave); font-size: 0.92rem; }
+.editable:empty::before { content: attr(data-guia); color: var(--suave); }
 .editable { min-height: 42px; padding: 6px 10px; border: 1px dashed var(--borde); border-radius: 10px; overflow-wrap: anywhere; white-space: pre-wrap; cursor: text; }
 .editable.titulo { font-size: 1.3rem; font-weight: 700; }
 .editable.chico { min-height: 0; margin-top: 4px; padding: 3px 10px; font-size: 0.9rem; color: var(--suave); }
 .editable:focus { outline: 0; border: 1px solid var(--acento); box-shadow: 0 0 0 4px var(--acento-pastel); }
 .corregir .cambiado { background: var(--resaltado); }
 .globito { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--acento-pastel); color: #28327a; font-size: 0.92em; white-space: nowrap; user-select: none; }
+.globito[data-md] { display: inline; white-space: normal; }
+.globito.muerto { background: #f8d9d8; color: #a3201f; text-decoration: line-through; }
 .globo button { margin: 4px 0 2px; padding: 5px 12px; border: 0; border-radius: 8px; background: #fff; color: #a3201f; font-weight: 600; cursor: pointer; }
 .ed-barra { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px -16px 0; padding: 10px 16px; background: var(--superficie); border-top: 1px solid var(--borde); border-radius: 0 0 14px 14px; user-select: none; }
 .corregir dialog { width: min(560px, calc(100vw - 24px)); max-height: 85vh; overflow-y: auto; padding: 6px 18px 12px; border: 0; border-radius: 16px; color: inherit; box-shadow: 0 16px 48px rgb(35 37 46 / 0.35); }
 .corregir dialog::backdrop { background: rgb(35 37 46 / 0.45); }
 .corregir dialog ul { list-style: none; margin: 0 0 14px; padding: 0; }
 .corregir dialog li { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--borde); overflow-wrap: anywhere; }
+.corregir dialog li p { margin: 2px 0; }
 .corregir dialog li .boton { flex: none; font-size: 0.9rem; }
 .error-link { padding: 8px 12px; border-radius: 10px; background: #d3302f; color: #fff; }
-@media (hover: hover) { .editable:hover, .corregir .ed-peso input:hover { border-color: var(--acento); } }
+@media (hover: hover) {
+  .editable:hover, .corregir .ed-peso input:hover, .corregir .ed-medida input:hover { border-color: var(--acento); }
+  .ed-manija:hover, .ed-sacar:hover { background: var(--acento-pastel); opacity: 1; }
+}
 .calendario { max-width: 340px; margin-top: 10px; padding: 10px; border: 1px solid var(--borde); border-radius: 14px; user-select: none; }
 .calendario .mes { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .calendario .mes .boton { width: 44px; padding: 0; font-size: 1.3rem; }
