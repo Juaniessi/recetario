@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import AnotarPrueba from '../components/AnotarPrueba.astro';
 import { leerArbol, nombreDeRama, colorDeRama } from '../lib/categorias.ts';
 import { ETIQUETAS, etiquetaIngrediente, htmlIngrediente, htmlCantidad, htmlUnidadNatural, reemplazarCantidades } from '../lib/receta.ts';
 import { numero, masaTotal, cantidad, unidades } from '../lib/escala.ts';
@@ -223,6 +224,7 @@ const aclaracionMasa = [masa.hayMl && 'los ml se cuentan como g', 'sin opcionale
   )}
 
   <div class="cuerpo"><Fragment set:html={cuerpo} /></div>
+  <AnotarPrueba receta={entry} />
 </Base>
 
 <script>

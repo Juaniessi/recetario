@@ -188,3 +188,33 @@ button, input, select { font: inherit; color: inherit; }
 .cuerpo h2 { border-bottom: 2px solid var(--borde); padding-bottom: 4px; }
 .buscar.ing { margin: 0; }
 .tarjeta .lleva { display: block; margin-top: 4px; font-size: 0.88rem; color: var(--c-texto); background: var(--c-bg); border-radius: 6px; padding: 2px 8px; width: fit-content; max-width: 100%; }
+
+/* Anotar una prueba */
+.anotar { margin: 28px 0 12px; }
+.anotar .boton { user-select: none; }
+.anotar .boton.principal { width: 100%; min-height: 52px; font-weight: 600; border-color: var(--acento); color: var(--acento); }
+.anotar form { background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; padding: 4px 16px 14px; }
+.anotar h2 { margin: 12px 0 8px; }
+.anotar .campo { display: block; margin: 0 0 14px; }
+.anotar .rotulo { display: block; font-weight: 600; margin-bottom: 6px; }
+.anotar .rotulo small { font-weight: 400; color: var(--suave); }
+.anotar input, .anotar textarea { width: 100%; min-height: 46px; padding: 8px 12px; font: inherit; font-size: 16px; color: inherit; border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie); }
+.anotar textarea { resize: vertical; display: block; }
+.anotar input:focus, .anotar textarea:focus { outline: 0; border-color: var(--acento); box-shadow: 0 0 0 4px var(--acento-pastel); }
+.anotar .medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 12px; align-items: end; }
+.anotar .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.anotar .guardar { background: var(--ok); border-color: var(--ok); color: #fff; font-weight: 600; }
+.anotar [aria-invalid] { border-color: #d3302f; box-shadow: 0 0 0 4px rgb(211 48 47 / 0.15); }
+.globo { display: block; position: relative; margin-top: 9px; padding: 7px 12px; border-radius: 10px; background: #d3302f; color: #fff; font-size: 0.92rem; }
+.globo::before { content: ''; position: absolute; top: -6px; left: 18px; border: 6px solid transparent; border-top: 0; border-bottom-color: #d3302f; }
+.calendario { max-width: 340px; margin-top: 10px; padding: 10px; border: 1px solid var(--borde); border-radius: 14px; user-select: none; }
+.calendario .mes { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.calendario .mes .boton { width: 44px; padding: 0; font-size: 1.3rem; }
+.calendario .mes .boton:disabled { opacity: 0.3; cursor: default; }
+.calendario .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.calendario .dias span { font-size: 0.8rem; color: var(--suave); padding: 4px 0; }
+.calendario .dias button { height: 40px; border: 0; border-radius: 10px; background: none; cursor: pointer; }
+.calendario .dias button:disabled { opacity: 0.3; cursor: default; }
+.calendario .dias button.hoy { font-weight: 700; color: var(--acento); }
+.calendario .dias button:not(:disabled):hover { background: var(--acento-pastel); }
+.calendario .dias button[aria-pressed='true'] { background: var(--acento); color: #fff; }

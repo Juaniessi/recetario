@@ -25,6 +25,9 @@ No hay backend ni base de datos: el escalado y los filtros corren en el navegado
 | `src/data/categorias.yml` | El árbol de categorías por tipo de comida |
 | `src/lib/escala.ts` | Cuentas del escalado: factor, redondeo, molde, desde un ingrediente |
 | `src/lib/filtros.ts` | Cuentas de los filtros del inicio |
+| `src/components/AnotarPrueba.astro` | El formulario «Anotar una prueba», al final de cada receta |
+| `src/lib/pedido.ts` | El pedido que va por GitHub: armarlo, revisarlo y escribirlo en la receta |
+| `scripts/aplicar-pedido.ts`, `.github/workflows/pedidos.yml` | Lo que corre GitHub cuando Juan aprueba un pedido |
 | `src/lib/dom.ts` | Buscar elementos en la página sabiendo qué son |
 | `src/lib/receta.ts` | Reemplaza `{id}` en los pasos por la cantidad escalable; un `{id}` inexistente corta la compilación |
 | `src/components/Tarjeta.astro` | La tarjeta de una receta, para la lista y para «Recetas viejas» |
@@ -133,16 +136,24 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
   se van cuando Astro lo actualice.
 - **El código pasó a TypeScript**, sin cambios en el sitio.
 
+- **«Anotar una prueba»**: Juan completa el formulario en el celular, se abre GitHub
+  con un issue ya escrito y, al crearlo, el workflow «Pedidos» suma la prueba a la
+  receta, controla que compile, publica y cierra el issue. Se eligió esto y no un
+  panel en Cloudflare porque la cuenta de Cloudflare es de la empresa: así no hay
+  cuenta nueva ni llaves guardadas, y **solo la cuenta de Juan puede aprobar**. Los
+  issues de otra persona se cierran y se bloquean solos (GitHub no deja que un
+  workflow los elimine: eso lo hace Juan a mano).
+
 ## Pendientes
 
-- **Panel para editar desde el celular** (propuesto el 22/12/2026, a partir del de
-  los feriados). Hechos: 1, seguridad; 2, TypeScript. Faltan: 3, el panel con la
-  entrada, anotar pruebas y marcar «De la casa» o «En desuso»; 4, el editor con
-  arrastrar y soltar; 5, recetas nuevas y fotos. Idea: en Cloudflare, en una
-  cuenta de Juan (no la de la empresa), entrada con código por mail, y las recetas
-  siguen siendo los `.md` del repo. **Antes del 3 falta que Juan decida** si acepta
-  una llave de GitHub guardada en Cloudflare o prefiere entrar con GitHub cada vez.
-
+- **Editar desde el celular** (22/12/2026, a partir del panel de los feriados).
+  Hecho: seguridad, TypeScript y «Anotar una prueba». **Falta que Juan lo pruebe en
+  su celular** (si tiene la app de GitHub, puede abrirse la app y perderse lo
+  escrito). Si anda, siguen, con el mismo camino: marcar «De la casa», «En desuso»
+  y «En prueba», y corregir una receta tocando y arrastrando. No hace falta cargar
+  recetas nuevas desde ahí: Juan pasa el reel y Claude la escribe.
+- **Ajuste del repo que hace Juan**: Settings → General → Features → Issues →
+  «Creation allowed by: Collaborators only», para que nadie más pueda crear issues.
 - Brownie de manteca dorada: probar la sal a 4 g batida con los huevos, y
   anotar el tiempo real de horno y el día (la primera prueba no los registró).
   Al 22/12/2026 Juan no lo volvió a hacer; lo hace en estos días y cuenta.

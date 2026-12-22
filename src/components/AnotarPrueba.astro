@@ -1,0 +1,267 @@
+---
+// «Anotar una prueba», al final de cada receta. Acá no se guarda nada: arma el
+// pedido y abre GitHub, donde Juan lo aprueba. Lo escrito queda en este navegador
+// hasta que se manda, por si se corta en el medio.
+import type { CollectionEntry } from 'astro:content';
+import { LARGO_TEXTO, LARGO_VARIANTE } from '../lib/pedido.ts';
+
+interface Props {
+  receta: CollectionEntry<'recetas'>;
+}
+const { receta } = Astro.props;
+const { titulo, equipo, molde } = receta.data;
+const conHorno = equipo.includes('horno');
+const moldeBase = molde ? (molde.forma === 'redondo' ? `molde redondo de ${molde.diametro}` : `molde de ${molde.ancho} × ${molde.largo}`) : '';
+---
+
+<section class="anotar" id="anotar" data-receta={receta.id} data-titulo={titulo} data-molde={moldeBase}>
+  <button class="boton principal" type="button" id="p-abrir" aria-expanded="false">✎ Anotar una prueba</button>
+
+  <form id="p-form" novalidate hidden>
+    <h2>¿Cómo salió?</h2>
+
+    <div class="campo">
+      <span class="rotulo">¿Cuándo la hiciste?</span>
+      <div class="chips">
+        <button class="chip" type="button" data-dia="0">Hoy</button>
+        <button class="chip" type="button" data-dia="1">Ayer</button>
+        <button class="chip" type="button" id="p-otro" aria-expanded="false">Otro día</button>
+      </div>
+      <div class="calendario" id="p-calendario" hidden>
+        <div class="mes">
+          <button class="boton" type="button" id="p-antes" aria-label="Mes anterior">‹</button>
+          <b id="p-mes"></b>
+          <button class="boton" type="button" id="p-despues" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="dias" id="p-dias"></div>
+      </div>
+    </div>
+
+    <label class="campo">
+      <span class="rotulo">Molde o variante <small>si hace falta</small></span>
+      <input id="p-variante" type="text" maxlength={LARGO_VARIANTE} autocomplete="off" />
+    </label>
+
+    <div class="medidas">
+      {conHorno && (
+        <label class="campo">
+          <span class="rotulo">Minutos de horno</span>
+          <input id="p-minutos" type="text" inputmode="decimal" autocomplete="off" />
+        </label>
+      )}
+      <label class="campo">
+        <span class="rotulo">°C en el centro <small>si la mediste</small></span>
+        <input id="p-centro" type="text" inputmode="decimal" autocomplete="off" />
+      </label>
+    </div>
+
+    <label class="campo">
+      <span class="rotulo">Qué pasó y qué cambiarías</span>
+      <textarea id="p-texto" rows="5" maxlength={LARGO_TEXTO}></textarea>
+    </label>
+
+    <div class="acciones">
+      <button class="boton guardar" type="submit">Guardar en GitHub</button>
+      <button class="boton" type="button" id="p-cerrar">Cerrar</button>
+    </div>
+    <p class="ayuda">Se abre GitHub con todo escrito. Tocá el botón verde para aprobarlo: solo vos podés.</p>
+  </form>
+
+  <div class="caja" id="p-enviado" hidden>
+    <p><b>¿Tocaste el botón verde en GitHub?</b></p>
+    <p class="ayuda">Si lo tocaste, en unos minutos la prueba aparece en la receta. Si no, lo que escribiste sigue acá.</p>
+    <div class="acciones">
+      <button class="boton guardar" type="button" id="p-listo">Sí, ya está</button>
+      <button class="boton" type="button" id="p-reabrir">Abrir GitHub de nuevo</button>
+      <button class="boton" type="button" id="p-corregir">Corregir</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { dato, elemento, quizas, todos } from '../lib/dom.ts';
+  import { leerNumero } from '../lib/escala.ts';
+  import { aFecha, fechaLegible, linkDelPedido, revisar } from '../lib/pedido.ts';
+
+  const caja = elemento('anotar', HTMLElement);
+  const abrir = elemento('p-abrir', HTMLButtonElement);
+  const form = elemento('p-form', HTMLFormElement);
+  const enviado = elemento('p-enviado', HTMLElement);
+  const otro = elemento('p-otro', HTMLButtonElement);
+  const calendario = elemento('p-calendario', HTMLElement);
+  const variante = elemento('p-variante', HTMLInputElement);
+  const minutos = quizas('p-minutos', HTMLInputElement);
+  const centro = elemento('p-centro', HTMLInputElement);
+  const texto = elemento('p-texto', HTMLTextAreaElement);
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+  const haceDias = (n: number) => {
+    const d = new Date();
+    return aFecha(new Date(d.getFullYear(), d.getMonth(), d.getDate() - n));
+  };
+  let fecha = haceDias(0);
+  let mes = new Date(); // el que muestra el calendario
+  let link = '';
+
+  // --- El borrador, en este navegador ---
+  const CLAVE = `prueba:${dato(caja, 'receta')}`;
+  function guardarBorrador() {
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify({ fecha, variante: variante.value, minutos: minutos?.value ?? '', centro: centro.value, texto: texto.value }));
+    } catch {}
+  }
+  function borrarBorrador() {
+    try {
+      localStorage.removeItem(CLAVE);
+    } catch {}
+  }
+  function leerBorrador(): boolean {
+    try {
+      const b = JSON.parse(localStorage.getItem(CLAVE) ?? 'null');
+      if (!b?.texto) return false;
+      fecha = b.fecha;
+      variante.value = b.variante;
+      if (minutos) minutos.value = b.minutos;
+      centro.value = b.centro;
+      texto.value = b.texto;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // Lo que se está mirando en la receta: el molde, y cuánto se escaló.
+  function varianteDeLaPagina(): string {
+    const factor = document.getElementById('factor')?.textContent ?? '×1';
+    const ancho = quizas('m-ancho', HTMLInputElement)?.value.trim();
+    const largo = quizas('m-largo', HTMLInputElement)?.value.trim();
+    const redondo = quizas('m-forma', HTMLSelectElement)?.value === 'redondo';
+    if (factor === '×1') return dato(caja, 'molde');
+    if (redondo && ancho) return `molde redondo de ${ancho} (${factor})`;
+    if (ancho && largo) return `molde de ${ancho} × ${largo} (${factor})`;
+    return factor;
+  }
+
+  // --- La fecha ---
+  function pintarFecha() {
+    const hoy = haceDias(0);
+    const ayer = haceDias(1);
+    for (const b of todos('[data-dia]', form)) b.setAttribute('aria-pressed', String(fecha === haceDias(Number(b.dataset.dia))));
+    const esOtro = fecha !== hoy && fecha !== ayer;
+    otro.setAttribute('aria-pressed', String(esOtro));
+    otro.textContent = esOtro ? fechaLegible(fecha) : 'Otro día';
+
+    elemento('p-mes', HTMLElement).textContent = `${MESES[mes.getMonth()]} ${mes.getFullYear()}`;
+    const ahora = new Date();
+    elemento('p-despues', HTMLButtonElement).disabled = mes.getFullYear() === ahora.getFullYear() && mes.getMonth() === ahora.getMonth();
+    const dias = elemento('p-dias', HTMLElement);
+    dias.replaceChildren();
+    for (const d of ['L', 'M', 'M', 'J', 'V', 'S', 'D']) {
+      const s = document.createElement('span');
+      s.textContent = d;
+      dias.append(s);
+    }
+    const huecos = (new Date(mes.getFullYear(), mes.getMonth(), 1).getDay() + 6) % 7; // la semana empieza el lunes
+    for (let i = 0; i < huecos; i++) dias.append(document.createElement('i'));
+    const ultimo = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
+    for (let n = 1; n <= ultimo; n++) {
+      const f = aFecha(new Date(mes.getFullYear(), mes.getMonth(), n));
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = String(n);
+      b.disabled = f > hoy;
+      b.classList.toggle('hoy', f === hoy);
+      b.setAttribute('aria-pressed', String(f === fecha));
+      b.addEventListener('click', () => elegir(f));
+      dias.append(b);
+    }
+  }
+  function verCalendario(si: boolean) {
+    calendario.hidden = !si;
+    otro.setAttribute('aria-expanded', String(si));
+  }
+  function elegir(f: string) {
+    fecha = f;
+    verCalendario(false);
+    pintarFecha();
+    guardarBorrador();
+  }
+  function moverMes(n: number) {
+    mes = new Date(mes.getFullYear(), mes.getMonth() + n, 1);
+    pintarFecha();
+  }
+  for (const b of todos('[data-dia]', form)) b.addEventListener('click', () => elegir(haceDias(Number(b.dataset.dia))));
+  otro.addEventListener('click', () => {
+    const [a, m] = fecha.split('-').map(Number);
+    mes = new Date(a, m - 1, 1);
+    pintarFecha();
+    verCalendario(calendario.hidden !== false);
+  });
+  elemento('p-antes', HTMLButtonElement).addEventListener('click', () => moverMes(-1));
+  elemento('p-despues', HTMLButtonElement).addEventListener('click', () => moverMes(1));
+
+  // --- Errores: en el campo, a la vista ---
+  function error(campo: HTMLElement, mensaje: string) {
+    quitarError(campo);
+    const globo = document.createElement('span');
+    globo.className = 'globo';
+    globo.setAttribute('role', 'alert');
+    globo.textContent = mensaje;
+    campo.setAttribute('aria-invalid', 'true');
+    campo.after(globo);
+    campo.focus();
+  }
+  function quitarError(campo: HTMLElement) {
+    campo.removeAttribute('aria-invalid');
+    if (campo.nextElementSibling?.classList.contains('globo')) campo.nextElementSibling.remove();
+  }
+  // Un número escrito, null si está vacío, undefined si no es un número.
+  function medida(campo: HTMLInputElement | null, hasta: number): number | null | undefined {
+    if (!campo || !campo.value.trim()) return null;
+    const n = leerNumero(campo.value);
+    if (n !== null && n <= hasta) return n;
+    error(campo, `Poné solo el número, hasta ${hasta}.`);
+    return undefined;
+  }
+
+  // --- Abrir, guardar y volver ---
+  function mostrar(que: 'boton' | 'form' | 'enviado') {
+    abrir.hidden = que !== 'boton';
+    abrir.setAttribute('aria-expanded', String(que === 'form'));
+    form.hidden = que !== 'form';
+    enviado.hidden = que !== 'enviado';
+  }
+  abrir.addEventListener('click', () => {
+    if (!leerBorrador()) {
+      fecha = haceDias(0);
+      variante.value = varianteDeLaPagina();
+    }
+    pintarFecha();
+    mostrar('form');
+    (minutos ?? centro).focus();
+  });
+  elemento('p-cerrar', HTMLButtonElement).addEventListener('click', () => mostrar('boton'));
+  form.addEventListener('input', (e) => {
+    if (e.target instanceof HTMLElement) quitarError(e.target);
+    guardarBorrador();
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const m = medida(minutos, 1440);
+    if (m === undefined) return;
+    const c = medida(centro, 300);
+    if (c === undefined) return;
+    if (!texto.value.trim()) return error(texto, 'Contá cómo salió, aunque sea una línea.');
+    const p = revisar({ receta: dato(caja, 'receta'), fecha, variante: variante.value, minutos: m, centro: c, texto: texto.value });
+    link = linkDelPedido(p, dato(caja, 'titulo'));
+    window.open(link, '_blank', 'noopener');
+    mostrar('enviado');
+  });
+  elemento('p-reabrir', HTMLButtonElement).addEventListener('click', () => window.open(link, '_blank', 'noopener'));
+  elemento('p-corregir', HTMLButtonElement).addEventListener('click', () => mostrar('form'));
+  elemento('p-listo', HTMLButtonElement).addEventListener('click', () => {
+    borrarBorrador();
+    form.reset();
+    mostrar('boton');
+  });
+</script>
