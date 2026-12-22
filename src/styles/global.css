@@ -207,6 +207,16 @@ button, input, select { font: inherit; color: inherit; }
 .anotar [aria-invalid] { border-color: #d3302f; box-shadow: 0 0 0 4px rgb(211 48 47 / 0.15); }
 .globo { display: block; position: relative; margin-top: 9px; padding: 7px 12px; border-radius: 10px; background: #d3302f; color: #fff; font-size: 0.92rem; }
 .globo::before { content: ''; position: absolute; top: -6px; left: 18px; border: 6px solid transparent; border-top: 0; border-bottom-color: #d3302f; }
+/* Cómo está esta receta */
+.anotar.marcar { margin-top: 0; }
+.anotar .guardar:disabled { opacity: 0.4; cursor: default; }
+.resumen-marca { margin: 0 0 14px; background: var(--fondo); }
+.combo { position: relative; }
+.combo ul { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; right: 0; max-height: 290px; overflow-y: auto; margin: 0; padding: 6px; list-style: none; background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; box-shadow: 0 8px 24px rgb(35 37 46 / 0.18); user-select: none; }
+.combo li { margin: 0; padding: 9px 12px; border-radius: 9px; line-height: 1.3; cursor: pointer; }
+.combo li[aria-selected='true'] { background: var(--acento); color: #fff; }
+.combo li.nada { color: var(--suave); cursor: default; }
+.combo mark { background: var(--resaltado); color: var(--texto); border-radius: 3px; }
 .calendario { max-width: 340px; margin-top: 10px; padding: 10px; border: 1px solid var(--borde); border-radius: 14px; user-select: none; }
 .calendario .mes { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .calendario .mes .boton { width: 44px; padding: 0; font-size: 1.3rem; }

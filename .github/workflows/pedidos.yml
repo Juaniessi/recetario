@@ -1,6 +1,6 @@
-# «Anotar una prueba» (22/12/2026). Juan toca Guardar en una receta, GitHub se abre
-# con un issue ya escrito y él lo crea: ese toque es su aprobación. Acá se escribe la
-# prueba en la receta, se controla que todo compile y se publica.
+# «Anotar una prueba» y «Cómo está esta receta» (22/12/2026). Juan toca Guardar en una
+# receta, GitHub se abre con un issue ya escrito y él lo crea: ese toque es su
+# aprobación. Acá se escribe en la receta, se controla que todo compile y se publica.
 #
 # Solo valen los issues del dueño del repo. Los de cualquier otra persona se cierran y
 # se bloquean solos, sin leer lo que dicen.
@@ -51,7 +51,7 @@ jobs:
           node-version: 24
           cache: npm
 
-      - name: Escribir la prueba en la receta
+      - name: Escribir el pedido en la receta
         id: pedido
         run: node scripts/aplicar-pedido.ts
 
@@ -68,12 +68,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RECETA: ${{ steps.pedido.outputs.receta }}
-          FECHA: ${{ steps.pedido.outputs.fecha }}
+          MENSAJE: ${{ steps.pedido.outputs.mensaje }}
+          AVISO: ${{ steps.pedido.outputs.aviso }}
         run: |
           git config user.name "Juan"
           git config user.email "67612517+Juaniessi@users.noreply.github.com"
           git add src/content/recetas
-          git commit --quiet -m "Prueba anotada: $RECETA ($FECHA)" -m "Pedido #$ISSUE"
+          git commit --quiet -m "$MENSAJE" -m "Pedido #$ISSUE"
           destino="https://x-access-token:$GH_TOKEN@github.com/$GH_REPO.git"
           # Si justo se subió otra cosa, se trae y se vuelve a intentar.
           for intento in 1 2 3; do
@@ -82,7 +83,7 @@ jobs:
           done
           test -n "$ok"
           gh workflow run deploy.yml --ref main
-          gh issue close "$ISSUE" --comment "Listo: la prueba quedó anotada. En un par de minutos está en https://juaniessi.github.io/recetario/$RECETA/"
+          gh issue close "$ISSUE" --comment "Listo: $AVISO En un par de minutos está en https://juaniessi.github.io/recetario/$RECETA/"
 
       - name: Avisar si falló
         if: failure()

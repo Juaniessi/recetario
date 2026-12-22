@@ -26,7 +26,10 @@ No hay backend ni base de datos: el escalado y los filtros corren en el navegado
 | `src/lib/escala.ts` | Cuentas del escalado: factor, redondeo, molde, desde un ingrediente |
 | `src/lib/filtros.ts` | Cuentas de los filtros del inicio |
 | `src/components/AnotarPrueba.astro` | El formulario «Anotar una prueba», al final de cada receta |
-| `src/lib/pedido.ts` | El pedido que va por GitHub: armarlo, revisarlo y escribirlo en la receta |
+| `src/components/MarcarReceta.astro` | El cuadro «Cómo está esta receta»: probada, de la casa o en desuso |
+| `src/lib/github.ts` | El issue de GitHub en el que viaja un pedido: armar el link y leerlo |
+| `src/lib/pedido.ts`, `src/lib/marca.ts` | Los dos pedidos (una prueba, una marca): revisarlos y escribirlos en la receta |
+| `src/lib/globo.ts` | El globo rojo de error de un campo |
 | `scripts/aplicar-pedido.ts`, `.github/workflows/pedidos.yml` | Lo que corre GitHub cuando Juan aprueba un pedido |
 | `src/lib/densidad.ts` | Cuánto pesa cada líquido, para pasar los ml a gramos |
 | `src/lib/panadero.ts` | El % sobre la harina y la hidratación de panes y masas |
@@ -157,13 +160,16 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
   cuenta nueva ni llaves guardadas, y **solo la cuenta de Juan puede aprobar**. Los
   issues de otra persona se cierran y se bloquean solos (GitHub no deja que un
   workflow los elimine: eso lo hace Juan a mano).
+- **«Cómo está esta receta»**: Juan la marca desde el celular como probada, de la casa o
+  en desuso (con un buscador para elegir la que la reemplaza). Va por el mismo camino.
+  El pedido lleva solo lo que cambió, y marcar «De la casa» saca «En desuso» y al revés.
 
 ## Pendientes
 
 - **Editar desde el celular** (22/12/2026, a partir del panel de los feriados).
   Hecho: seguridad, TypeScript, «Anotar una prueba» (probada por Juan en su celular el
-  22/12) y el % por ingrediente. Siguen, aprobando en GitHub igual que las pruebas: marcar «De la casa», «En desuso»
-  y «En prueba», y corregir una receta tocando y arrastrando. No hace falta cargar
+  22/12), el % por ingrediente y «Cómo está esta receta». Sigue, aprobando en GitHub igual
+  que las pruebas: corregir una receta tocando y arrastrando. No hace falta cargar
   recetas nuevas desde ahí: Juan pasa el reel y Claude la escribe.
 - **Ajuste del repo que hace Juan**: Settings → General → Features → Issues →
   «Creation allowed by: Collaborators only», para que nadie más pueda crear issues.

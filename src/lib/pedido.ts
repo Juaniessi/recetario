@@ -1,6 +1,7 @@
 // «Anotar una prueba»: la página arma un pedido, Juan lo aprueba en GitHub (crea
 // un issue) y .github/workflows/pedidos.yml lo escribe en la receta con
 // scripts/aplicar-pedido.ts. Lo usan las dos puntas; sin DOM y sin archivos.
+import { datosDelIssue, linkDeIssue } from './github.ts';
 
 export interface Prueba {
   receta: string; // el nombre del archivo, sin .md
@@ -13,7 +14,6 @@ export interface Prueba {
 
 export const LARGO_TEXTO = 1500;
 export const LARGO_VARIANTE = 200;
-const REPO = 'https://github.com/Juaniessi/recetario';
 
 // "2026-12-22" -> "22/12/2026"
 export const fechaLegible = (fecha: string) => fecha.split('-').reverse().join('/');
@@ -57,30 +57,14 @@ export function revisar(x: unknown): Prueba {
   };
 }
 
-// El link que abre GitHub con el pedido escrito. El JSON del final es lo que lee el programa.
 export function linkDelPedido(p: Prueba, titulo: string): string {
-  const cuerpo = [
-    `Tocá el botón verde para anotar esta prueba en **${titulo}**.`,
-    '',
-    '```json',
-    JSON.stringify(p),
-    '```',
-  ].join('\n');
-  const q = new URLSearchParams({ title: `Prueba: ${titulo} (${fechaLegible(p.fecha)})`, body: cuerpo });
-  return `${REPO}/issues/new?${q}`;
+  return linkDeIssue(`Prueba: ${titulo} (${fechaLegible(p.fecha)})`, `Tocá el botón verde para anotar esta prueba en **${titulo}**.`, p);
 }
 
 // El pedido que trae un issue, o null si es un issue común.
 export function leerPedido(cuerpo: string): Prueba | null {
-  const json = /```json\s*\n([\s\S]*?)\n\s*```/.exec(cuerpo)?.[1];
-  if (!json) return null;
-  let x: unknown;
-  try {
-    x = JSON.parse(json);
-  } catch {
-    throw new Error('El pedido llegó cortado o cambiado.');
-  }
-  return revisar(x);
+  const datos = datosDelIssue(cuerpo);
+  return datos === null ? null : revisar(datos);
 }
 
 // Lo que escribe Juan va como texto: sin HTML, sin formato y sin llaves (en una

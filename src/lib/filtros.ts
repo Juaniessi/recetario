@@ -100,3 +100,23 @@ export function escribirSeleccion(sel: Seleccion): string {
   const s = p.toString().replaceAll('%2F', '/').replaceAll('%2C', ',');
   return s ? `?${s}` : '';
 }
+
+// El texto partido en tramos, marcando lo que coincide con lo buscado (sin mirar tildes).
+export function tramos(texto: string, buscado: string): { texto: string; coincide: boolean }[] {
+  const letras = [...texto];
+  const llano = letras.map((c) => normalizar(c) || ' ').map((c) => c[0]).join('');
+  const marcadas = new Set<number>();
+  for (const p of palabrasDe(buscado)) {
+    for (let i = llano.indexOf(p); i !== -1; i = llano.indexOf(p, i + 1)) for (let k = 0; k < p.length; k++) marcadas.add(i + k);
+  }
+  const salida: { texto: string; coincide: boolean }[] = [];
+  letras.forEach((c, i) => {
+    const ultimo = salida.at(-1);
+    if (ultimo && ultimo.coincide === marcadas.has(i)) ultimo.texto += c;
+    else salida.push({ texto: c, coincide: marcadas.has(i) });
+  });
+  return salida;
+}
+
+// Todas las palabras buscadas tienen que estar en el texto.
+export const contiene = (texto: string, buscado: string) => palabrasDe(buscado).every((p) => normalizar(texto).includes(p));

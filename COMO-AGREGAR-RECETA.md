@@ -91,6 +91,9 @@ pero igual muestran su %. Los grupos con `fuera_de_la_masa` no cuentan.
 
 ## Las de la casa y las recetas viejas
 
+Juan las marca desde el celular, en «Cómo está esta receta», al final de cada una. En el
+archivo quedan así:
+
 - `de_la_casa: true`: la receta va primera en la lista, con la etiqueta «De la casa».
 - `en_desuso: brownie-manteca-dorada`: la receta pasa a **«Recetas viejas»**, al
   final del inicio, y arriba muestra el link a la que la reemplaza (se pone el

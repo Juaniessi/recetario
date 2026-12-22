@@ -1,0 +1,271 @@
+---
+// «Cómo está esta receta», al final de cada una: probada, de la casa o en desuso.
+// Igual que «Anotar una prueba», arma el pedido y abre GitHub, donde Juan lo aprueba.
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { ESTADOS, NOMBRE_ESTADO } from '../lib/marca.ts';
+
+interface Props {
+  receta: CollectionEntry<'recetas'>;
+}
+const { receta } = Astro.props;
+const { titulo, estado, de_la_casa, en_desuso } = receta.data;
+// «Pendiente» se ofrece solo si ya está así: es para las que falta completar.
+const estados = ESTADOS.filter((e) => e !== 'pendiente' || estado === 'pendiente');
+// Las que la pueden reemplazar: todas las que se siguen haciendo.
+const otras = (await getCollection('recetas'))
+  .filter((x) => x.id !== receta.id && (!x.data.en_desuso || x.id === en_desuso))
+  .map((x) => ({ id: x.id, titulo: x.data.titulo }))
+  .sort((a, b) => a.titulo.localeCompare(b.titulo, 'es'));
+const ahora = { estado, casa: de_la_casa, desuso: en_desuso };
+---
+
+<section class="anotar marcar" id="marcar" data-receta={receta.id} data-titulo={titulo} data-ahora={JSON.stringify(ahora)} data-otras={JSON.stringify(otras)}>
+  <button class="boton principal" type="button" id="e-abrir" aria-expanded="false">★ Cómo está esta receta</button>
+
+  <form id="e-form" novalidate hidden>
+    <h2>¿Cómo está esta receta?</h2>
+
+    <div class="campo">
+      <span class="rotulo">¿Ya la probaste?</span>
+      <div class="chips">
+        {estados.map((e) => <button class="chip" type="button" data-estado={e}>{NOMBRE_ESTADO[e]}</button>)}
+      </div>
+    </div>
+
+    <div class="campo">
+      <span class="rotulo">¿Es de la casa? <small>las que más hacés</small></span>
+      <div class="chips">
+        <button class="chip" type="button" data-casa="si">De la casa</button>
+        <button class="chip" type="button" data-casa="no">No</button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <span class="rotulo">¿La seguís haciendo?</span>
+      <div class="chips">
+        <button class="chip" type="button" data-desuso="no">Sí</button>
+        <button class="chip" type="button" data-desuso="si">No, en desuso</button>
+      </div>
+    </div>
+
+    <div class="campo" id="e-cual" hidden>
+      <label class="rotulo" for="e-reemplazo">¿Cuál la reemplaza? <small>si hay una</small></label>
+      <div class="combo">
+        <input id="e-reemplazo" type="text" role="combobox" aria-expanded="false" aria-controls="e-lista" aria-autocomplete="list" placeholder="Escribí para buscar…" autocomplete="off" />
+        <ul id="e-lista" role="listbox" hidden></ul>
+      </div>
+    </div>
+
+    <p class="caja resumen-marca" id="e-resumen" aria-live="polite"></p>
+    <div class="acciones">
+      <button class="boton guardar" type="submit" id="e-guardar">Guardar en GitHub</button>
+      <button class="boton" type="button" id="e-cerrar">Cerrar</button>
+    </div>
+    <p class="ayuda">Se abre GitHub con todo escrito. Tocá el botón verde para aprobarlo: solo vos podés.</p>
+  </form>
+
+  <div class="caja" id="e-enviado" hidden>
+    <p><b>¿Tocaste el botón verde en GitHub?</b></p>
+    <p class="ayuda">Si lo tocaste, en unos minutos la receta aparece cambiada. Si no, lo que elegiste sigue acá.</p>
+    <div class="acciones">
+      <button class="boton guardar" type="button" id="e-listo">Sí, ya está</button>
+      <button class="boton" type="button" id="e-reabrir">Abrir GitHub de nuevo</button>
+      <button class="boton" type="button" id="e-corregir">Corregir</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { dato, elemento, todos } from '../lib/dom.ts';
+  import { contiene, tramos } from '../lib/filtros.ts';
+  import { ponerError, quitarError } from '../lib/globo.ts';
+  import { describir, linkDeMarca, revisarMarca, type Estado, type Marca } from '../lib/marca.ts';
+
+  interface Situacion {
+    estado: Estado;
+    casa: boolean;
+    desuso: boolean | string; // true, o la que la reemplaza
+  }
+  interface Opcion {
+    id: string; // '' = ninguna
+    titulo: string;
+  }
+  const caja = elemento('marcar', HTMLElement);
+  const abrir = elemento('e-abrir', HTMLButtonElement);
+  const form = elemento('e-form', HTMLFormElement);
+  const enviado = elemento('e-enviado', HTMLElement);
+  const cual = elemento('e-cual', HTMLElement);
+  const buscador = elemento('e-reemplazo', HTMLInputElement);
+  const lista = elemento('e-lista', HTMLUListElement);
+  const guardar = elemento('e-guardar', HTMLButtonElement);
+  const ahora: Situacion = JSON.parse(dato(caja, 'ahora'));
+  const otras: Opcion[] = JSON.parse(dato(caja, 'otras'));
+  const NINGUNA: Opcion = { id: '', titulo: 'Ninguna, no la hacemos más' };
+  let quiero: Situacion = { ...ahora };
+  let link = '';
+
+  const tituloDe = (id: string) => otras.find((o) => o.id === id)?.titulo ?? id;
+  const nombre = (id: string) => `«${tituloDe(id)}»`;
+
+  // Lo que cambió respecto de cómo está hoy, o null si no cambió nada.
+  function cambios(): Marca | null {
+    const m: Marca = { tipo: 'marca', receta: dato(caja, 'receta') };
+    if (quiero.estado !== ahora.estado) m.estado = quiero.estado;
+    if (quiero.casa !== ahora.casa) m.de_la_casa = quiero.casa;
+    if (quiero.desuso !== ahora.desuso) m.en_desuso = quiero.desuso;
+    return Object.keys(m).length > 2 ? m : null;
+  }
+
+  function pintar() {
+    const marcar = (selector: string, si: (b: HTMLElement) => boolean) => {
+      for (const b of todos(selector, form)) b.setAttribute('aria-pressed', String(si(b)));
+    };
+    marcar('[data-estado]', (b) => b.dataset.estado === quiero.estado);
+    marcar('[data-casa]', (b) => (b.dataset.casa === 'si') === quiero.casa);
+    marcar('[data-desuso]', (b) => (b.dataset.desuso === 'si') === (quiero.desuso !== false));
+    cual.hidden = quiero.desuso === false;
+    const m = cambios();
+    guardar.disabled = !m;
+    elemento('e-resumen', HTMLElement).textContent = m ? `Va a quedar: ${describir(m, nombre)}.` : 'Todavía no cambiaste nada.';
+  }
+
+  for (const b of todos('[data-estado]', form)) {
+    b.addEventListener('click', () => {
+      quiero.estado = b.dataset.estado as Estado;
+      pintar();
+    });
+  }
+  // De la casa y en desuso no van juntas: elegir una saca la otra, y se ve en el resumen.
+  for (const b of todos('[data-casa]', form)) {
+    b.addEventListener('click', () => {
+      quiero.casa = b.dataset.casa === 'si';
+      if (quiero.casa) quiero.desuso = false;
+      pintar();
+    });
+  }
+  for (const b of todos('[data-desuso]', form)) {
+    b.addEventListener('click', () => {
+      const si = b.dataset.desuso === 'si';
+      if (si === (quiero.desuso !== false)) return;
+      quiero.desuso = si && (ahora.desuso || true);
+      if (si) quiero.casa = false;
+      escribirElegida();
+      pintar();
+      if (si) buscador.focus();
+    });
+  }
+
+  // --- El buscador de la que la reemplaza ---
+  let resaltada = 0;
+  let visibles: Opcion[] = [];
+  function escribirElegida() {
+    quitarError(buscador);
+    buscador.value = typeof quiero.desuso === 'string' ? tituloDe(quiero.desuso) : '';
+  }
+  function verLista(si: boolean) {
+    lista.hidden = !si;
+    buscador.setAttribute('aria-expanded', String(si));
+    if (!si) buscador.removeAttribute('aria-activedescendant');
+  }
+  function resaltar(n: number) {
+    resaltada = n;
+    [...lista.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === n)));
+    const li = lista.children[n];
+    if (li) buscador.setAttribute('aria-activedescendant', li.id);
+    else buscador.removeAttribute('aria-activedescendant');
+  }
+  function armarLista(buscado: string) {
+    visibles = [...(buscado.trim() ? [] : [NINGUNA]), ...otras.filter((o) => contiene(o.titulo, buscado))];
+    lista.replaceChildren(
+      ...visibles.map((o, i) => {
+        const li = document.createElement('li');
+        li.id = `e-op-${i}`;
+        li.setAttribute('role', 'option');
+        for (const t of tramos(o.titulo, buscado)) {
+          const parte = document.createElement(t.coincide ? 'mark' : 'span');
+          parte.textContent = t.texto;
+          li.append(parte);
+        }
+        li.addEventListener('pointermove', () => i !== resaltada && resaltar(i));
+        li.addEventListener('click', () => elegir(o));
+        return li;
+      }),
+    );
+    if (!visibles.length) {
+      const li = document.createElement('li');
+      li.className = 'nada';
+      li.textContent = 'No hay ninguna receta con ese nombre.';
+      lista.append(li);
+    }
+    resaltar(visibles.length ? 0 : -1);
+    verLista(true);
+  }
+  function elegir(o: Opcion) {
+    quiero.desuso = o.id || true;
+    escribirElegida();
+    verLista(false);
+    pintar();
+  }
+  const abrirLista = () => {
+    if (!lista.hidden) return;
+    buscador.select();
+    armarLista('');
+  };
+  buscador.addEventListener('focus', abrirLista);
+  buscador.addEventListener('click', abrirLista);
+  buscador.addEventListener('input', () => {
+    quitarError(buscador);
+    quiero.desuso = true; // hasta que elija una de la lista
+    pintar();
+    armarLista(buscador.value);
+  });
+  buscador.addEventListener('blur', () => verLista(false));
+  // Tocar la lista no le saca el cursor al campo: si no, se cerraría antes del clic.
+  lista.addEventListener('mousedown', (e) => e.preventDefault());
+  buscador.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') return verLista(false);
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!lista.hidden && visibles[resaltada]) elegir(visibles[resaltada]);
+      return;
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    if (lista.hidden) return armarLista('');
+    if (!visibles.length) return;
+    resaltar((resaltada + (e.key === 'ArrowDown' ? 1 : -1) + visibles.length) % visibles.length);
+    lista.children[resaltada].scrollIntoView({ block: 'nearest' });
+  });
+
+  // --- Abrir, guardar y volver ---
+  function mostrar(que: 'boton' | 'form' | 'enviado') {
+    abrir.hidden = que !== 'boton';
+    abrir.setAttribute('aria-expanded', String(que === 'form'));
+    form.hidden = que !== 'form';
+    enviado.hidden = que !== 'enviado';
+  }
+  function empezar() {
+    quiero = { ...ahora };
+    escribirElegida();
+    pintar();
+  }
+  abrir.addEventListener('click', () => {
+    empezar();
+    mostrar('form');
+  });
+  elemento('e-cerrar', HTMLButtonElement).addEventListener('click', () => mostrar('boton'));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (quiero.desuso === true && buscador.value.trim()) {
+      return ponerError(buscador, 'Elegí una de la lista, o borrá lo escrito si no la reemplaza ninguna.');
+    }
+    const m = cambios();
+    if (!m) return;
+    link = linkDeMarca(revisarMarca(m), dato(caja, 'titulo'), nombre);
+    window.open(link, '_blank', 'noopener');
+    mostrar('enviado');
+  });
+  elemento('e-reabrir', HTMLButtonElement).addEventListener('click', () => window.open(link, '_blank', 'noopener'));
+  elemento('e-corregir', HTMLButtonElement).addEventListener('click', () => mostrar('form'));
+  elemento('e-listo', HTMLButtonElement).addEventListener('click', () => mostrar('boton'));
+</script>

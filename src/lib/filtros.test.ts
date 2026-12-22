@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { vacia, filtrar, contarRama, contarValor, leerSeleccion, escribirSeleccion, normalizar, ingredientesQueCoinciden, type Seleccion } from './filtros.ts';
+import { vacia, contiene, filtrar, tramos, contarRama, contarValor, leerSeleccion, escribirSeleccion, normalizar, ingredientesQueCoinciden, type Seleccion } from './filtros.ts';
 
 const r = (nombre: string, cats: string[], sabor: string, equipo: string[], ingredientes: string[]) => ({ nombre, cats, sabor: [sabor], equipo, ingredientes: ingredientes.map(normalizar), texto: normalizar(nombre) });
 
@@ -93,4 +93,11 @@ test('el ingrediente escrito también va a la dirección', () => {
   const sel = { ...vacia(), ing: 'dulce de leche' };
   assert.equal(escribirSeleccion(sel), '?ing=dulce+de+leche');
   assert.deepEqual(leerSeleccion(escribirSeleccion(sel)), sel);
+});
+
+test('resalta lo que coincide, sin mirar tildes', () => {
+  assert.deepEqual(tramos('Budín húmedo', 'budin'), [{ texto: 'Budín', coincide: true }, { texto: ' húmedo', coincide: false }]);
+  assert.deepEqual(tramos('Pizza', ''), [{ texto: 'Pizza', coincide: false }]);
+  assert.ok(contiene('Brownie de manteca dorada', 'dorada brow'));
+  assert.ok(!contiene('Brownie', 'pizza'));
 });

@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import AnotarPrueba from '../components/AnotarPrueba.astro';
+import MarcarReceta from '../components/MarcarReceta.astro';
 import { leerArbol, nombreDeRama, colorDeRama } from '../lib/categorias.ts';
 import { panadero, pct, textos, type Parte } from '../lib/panadero.ts';
 import { ETIQUETAS, etiquetaIngrediente, htmlIngrediente, htmlPeso, htmlCantidad, htmlUnidadNatural, reemplazarCantidades } from '../lib/receta.ts';
@@ -273,6 +274,7 @@ const aclaracionMasa = ['sin opcionales', ...masa.fuera.map((g) => `sin «${g}»
 
   <div class="cuerpo"><Fragment set:html={cuerpo} /></div>
   <AnotarPrueba receta={entry} />
+  <MarcarReceta receta={entry} />
 </Base>
 
 <script>

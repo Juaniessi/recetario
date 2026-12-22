@@ -122,10 +122,11 @@ preguntarle a Juan, porque otro repo había dejado una guardada.
 
 ## Lo que Juan anota desde el celular
 
-Desde el 22/12/2026 cada receta tiene «Anotar una prueba». Lo aprueba Juan en GitHub y
-lo escribe el workflow «Pedidos», sin pasar por la PC. Entonces:
+Desde el 22/12/2026 cada receta tiene «Anotar una prueba» y «Cómo está esta receta»
+(probada, de la casa, en desuso). Lo aprueba Juan en GitHub y lo escribe el workflow
+«Pedidos», sin pasar por la PC. Entonces:
 
-- **Antes de tocar una receta, `git pull`**: puede tener pruebas nuevas.
+- **Antes de tocar una receta, `git pull`**: puede tener pruebas nuevas u otra marca.
 - Juan no escribe recetas: pasa el reel y Claude la arma. Él las corrige con la
   práctica. Si una prueba anotada pide un cambio («4 g de sal alcanza»), proponerle
   pasarlo a la receta.

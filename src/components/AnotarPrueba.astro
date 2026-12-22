@@ -81,6 +81,7 @@ const moldeBase = molde ? (molde.forma === 'redondo' ? `molde redondo de ${molde
 <script>
   import { dato, elemento, quizas, todos } from '../lib/dom.ts';
   import { leerNumero } from '../lib/escala.ts';
+  import { ponerError, quitarError } from '../lib/globo.ts';
   import { aFecha, fechaLegible, linkDelPedido, revisar } from '../lib/pedido.ts';
 
   const caja = elemento('anotar', HTMLElement);
@@ -204,27 +205,12 @@ const moldeBase = molde ? (molde.forma === 'redondo' ? `molde redondo de ${molde
   elemento('p-antes', HTMLButtonElement).addEventListener('click', () => moverMes(-1));
   elemento('p-despues', HTMLButtonElement).addEventListener('click', () => moverMes(1));
 
-  // --- Errores: en el campo, a la vista ---
-  function error(campo: HTMLElement, mensaje: string) {
-    quitarError(campo);
-    const globo = document.createElement('span');
-    globo.className = 'globo';
-    globo.setAttribute('role', 'alert');
-    globo.textContent = mensaje;
-    campo.setAttribute('aria-invalid', 'true');
-    campo.after(globo);
-    campo.focus();
-  }
-  function quitarError(campo: HTMLElement) {
-    campo.removeAttribute('aria-invalid');
-    if (campo.nextElementSibling?.classList.contains('globo')) campo.nextElementSibling.remove();
-  }
   // Un número escrito, null si está vacío, undefined si no es un número.
   function medida(campo: HTMLInputElement | null, hasta: number): number | null | undefined {
     if (!campo || !campo.value.trim()) return null;
     const n = leerNumero(campo.value);
     if (n !== null && n <= hasta) return n;
-    error(campo, `Poné solo el número, hasta ${hasta}.`);
+    ponerError(campo, `Poné solo el número, hasta ${hasta}.`);
     return undefined;
   }
 
@@ -255,7 +241,7 @@ const moldeBase = molde ? (molde.forma === 'redondo' ? `molde redondo de ${molde
     if (m === undefined) return;
     const c = medida(centro, 300);
     if (c === undefined) return;
-    if (!texto.value.trim()) return error(texto, 'Contá cómo salió, aunque sea una línea.');
+    if (!texto.value.trim()) return ponerError(texto, 'Contá cómo salió, aunque sea una línea.');
     const p = revisar({ receta: dato(caja, 'receta'), fecha, variante: variante.value, minutos: m, centro: c, texto: texto.value });
     link = linkDelPedido(p, dato(caja, 'titulo'));
     window.open(link, '_blank', 'noopener');
