@@ -28,7 +28,7 @@ ingredientes:
       - id: harina-previa
         nombre: Harina de fuerza (Campodónico Napoletana)
         en_la_masa: harina
-        cantidad: 150
+        cantidad: 1500
         unidad: g
       - id: leche-previa
         nombre: Leche apenas tibia
