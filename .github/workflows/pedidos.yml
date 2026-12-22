@@ -1,4 +1,4 @@
-# «Anotar una prueba» y «Cómo está esta receta» (22/12/2026). Juan toca Guardar en una
+# «Anotar una prueba», «Cómo está esta receta» y «Corregir» (22/12/2026). Juan toca Guardar en una
 # receta, GitHub se abre con un issue ya escrito y él lo crea: ese toque es su
 # aprobación. Acá se escribe en la receta, se controla que todo compile y se publica.
 #
@@ -51,6 +51,10 @@ jobs:
           node-version: 24
           cache: npm
 
+      # Va antes: para escribir una corrección hace falta el lector de YAML.
+      - name: Preparar
+        run: npm ci
+
       - name: Escribir el pedido en la receta
         id: pedido
         run: node scripts/aplicar-pedido.ts
@@ -59,7 +63,6 @@ jobs:
       - name: Controlar
         if: steps.pedido.outputs.hay == 'si'
         run: |
-          npm ci
           npm test
           npm run build
 

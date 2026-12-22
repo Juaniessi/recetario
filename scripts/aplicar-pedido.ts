@@ -1,9 +1,11 @@
 // Lo corre GitHub (.github/workflows/pedidos.yml) cuando Juan crea un issue desde el
-// sitio: «Anotar una prueba» o «Cómo está esta receta». Lee el pedido, lo escribe en la
+// sitio: «Anotar una prueba», «Cómo está esta receta» o «Corregir esta receta». Lee el pedido, lo escribe en la
 // receta y deja en $GITHUB_OUTPUT si había algo para hacer. Lo del issue se trata
 // siempre como texto, nunca como comando.
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { esCorreccion, revisarCorreccion } from '../src/lib/correccion.ts';
+import { corregir } from '../src/lib/corregir.ts';
 import { datosDelIssue } from '../src/lib/github.ts';
 import { describir, esMarca, estaEnDesuso, marcar, revisarMarca } from '../src/lib/marca.ts';
 import { anotar, fechaLegible, revisar } from '../src/lib/pedido.ts';
@@ -35,6 +37,13 @@ function aplicar(datos: unknown) {
     if (antes === despues) throw new Error('La receta ya estaba así.');
     writeFileSync(archivo, despues);
     return { receta: m.receta, mensaje: `Receta marcada: ${m.receta} (${describir(m)})`, aviso: `la receta quedó marcada: ${describir(m)}.` };
+  }
+  if (esCorreccion(datos)) {
+    const c = revisarCorreccion(datos);
+    const archivo = archivoDe(c.receta);
+    writeFileSync(archivo, corregir(readFileSync(archivo, 'utf8'), c));
+    const cuantos = c.cambios.length === 1 ? '1 cambio' : `${c.cambios.length} cambios`;
+    return { receta: c.receta, mensaje: `Receta corregida: ${c.receta} (${cuantos})`, aviso: `la receta quedó corregida, con ${cuantos}.` };
   }
   const p = revisar(datos);
   const archivo = archivoDe(p.receta);

@@ -1,5 +1,5 @@
 // El error de un campo: un globo rojo pegado abajo, a la vista. Solo para el navegador.
-export function ponerError(campo: HTMLElement, mensaje: string) {
+export function ponerError(campo: HTMLElement, mensaje: string, conFoco = true) {
   quitarError(campo);
   const globo = document.createElement('span');
   globo.className = 'globo';
@@ -7,7 +7,7 @@ export function ponerError(campo: HTMLElement, mensaje: string) {
   globo.textContent = mensaje;
   campo.setAttribute('aria-invalid', 'true');
   campo.after(globo);
-  campo.focus();
+  if (conFoco) campo.focus();
 }
 
 export function quitarError(campo: HTMLElement) {
