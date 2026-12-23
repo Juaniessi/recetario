@@ -67,3 +67,6 @@
   color: indigo
   nombre: Básicos
   aclaracion: se usan en otras recetas
+  sub:
+    - id: ingredientes-caseros
+      nombre: Ingredientes caseros

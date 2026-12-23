@@ -2,7 +2,7 @@
 titulo: Azúcar invertido
 estado: en-prueba
 categorias:
-  - basicos
+  - basicos/ingredientes-caseros
 sabor: dulce
 equipo: [cacerola]
 ingrediente_principal: [azucar]
