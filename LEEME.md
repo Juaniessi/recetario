@@ -204,7 +204,11 @@ Para armar otra PC (la de casa, por ejemplo): ver «Preparar otra PC» en
   **Juan usa Firefox en un Samsung**: probar siempre también ahí. Firefox no vibra (no tiene la
   función) y en su celular no sonó el generador de sonidos (`AudioContext`), así que `src/lib/sonido.ts`
   usa `<audio>` común. Con la receta tapada pone de fondo un audio casi mudo, para que el celular no
-  duerma la página; a la vista no, porque cortaría la música. **No se puede abrir el reloj de
+  duerma la página; a la vista no, porque cortaría la música. **En su celular eso no alcanzó**: con
+  otra app adelante o bloqueado no suena (probado por él el 22/12). Decidió dejarlo así: el timer
+  es para tener la receta a la vista. Para lo demás, le pide el timer al celular por voz.
+  Idea descartada por ahora: una app de Android mínima (Kotlin) que reciba el tiempo desde la página
+  y se lo pase al reloj del celular (`ACTION_SET_TIMER`). No se probó. **No se puede abrir el reloj de
   Android con el tiempo cargado**: no acepta pedidos del navegador (no tiene `BROWSABLE`).
 - **Todo azúcar dice si va mascabo** (Juan, 22/12/2026): como opción al lado, con su peso, o con un
   aviso en el ingrediente y en las Notas. Hoy va en 5 recetas y no en 5. Lo controla
