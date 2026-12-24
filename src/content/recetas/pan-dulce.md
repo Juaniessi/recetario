@@ -135,6 +135,7 @@ ingredientes:
 
 - **⚠️ La levadura es una estimación.** Levex Panes Especiales es levadura seca instantánea para masas dulces, en sobres de 12 g, y trae mejorantes de harina. El fabricante no publica la dosis en su página: **leerla atrás del sobre antes de empezar**. Esta receta lleva 500 g de harina en total. Si el sobre dice «para 1 kg», va medio; si dice «para 500 g», va entero.
 - **Guiarse por el tamaño, no por el reloj.** En el video los bollos tardaron unas 8 horas en los moldes. Esta levadura promete una fermentación más rápida, así que puede ser bastante menos.
+- **El molde tiene que ser del tamaño de la masa.** Si es ancho y la masa es poca, crece para los costados y queda chato, aunque haya leudado bien. Para un molde que no sea de medio kilo: llenalo de agua, pesala y dividí por 3; esos son los gramos de masa con relleno (cuenta mía, sin probar).
 - **Para repartirlo en dos días:** los moldes armados, sin leudar, se pueden dejar tapados en la heladera a la noche. A la mañana siguiente se sacan y leudan a la vista.
 - **La batidora:** el gancho es el accesorio para amasar; el batidor de alambre no va. La receta da unos 1,4 kg de masa con relleno. Si el motor se calienta, parar 5 o 10 minutos. Antes de duplicarla, fijarse si entra.
 - **La harina tiene que ser de fuerza:** la masa lleva 36 % de manteca. Con 0000, el video recomienda no pasar de 20 % de manteca ni de 50 % de líquido.
@@ -151,4 +152,4 @@ ingredientes:
 
 ## Registro de pruebas
 
-- Todavía no lo hice.
+- **Diciembre de 2026 — moldes anchos.** Costaron los leudados y no creció para arriba: los moldes eran anchos y la cantidad de masa, poca. La próxima, moldes de medio kilo con 450 g de masa cada uno, o menos moldes y más llenos.
