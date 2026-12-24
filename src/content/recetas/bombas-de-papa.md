@@ -9,7 +9,7 @@ ingrediente_principal: [papa, queso]
 fuente:
   autor: Marcos Di Cesare (YouTube)
   link: https://www.youtube.com/watch?v=3hFJykhBjag
-  aclaracion: El procedimiento sale de lo que dice en el video. El video no da cantidades, salvo una cucharada de mostaza y un diente de ajo; todas las demás, la temperatura del aceite y los minutos son estimación, sin probar.
+  aclaracion: El procedimiento sale de lo que dice en el video. El video no da cantidades, salvo la mostaza y el ajo; todas las demás, la temperatura del aceite y los minutos son estimación, sin probar.
 rinde:
   cantidad: 16
   unidad: bombas de unos 75 g

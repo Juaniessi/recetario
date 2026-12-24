@@ -126,7 +126,7 @@ ingredientes:
 - **Pizza en teglia y en pala:** en el video hace una estirada directo en la placa (teglia) y otra deslizada sobre la placa caliente (pala). Para el horno de casa, la placa precalentada al máximo hace de piedra.
 - **Las dos pizzas del video**, sin cantidades:
   - **Clásica:** mucha salsa de tomate italiano antes de la precocción y, al salir del horno, stracciatella (lo de adentro de la burrata), albahaca y aceite de oliva. La stracciatella va con la pizza humeando, para que se entibie.
-  - **La que él prefiere:** salsa Mornay (bechamel con queso, crema y yemas) de base, panceta, cebolla caramelizada, cebolla cruda, parmesano y aceite de oliva. Sin muzzarella.
+  - **La que él prefiere:** salsa mornay (la del [croque madame](../croque-madame/)) de base, panceta, cebolla caramelizada, cebolla cruda, parmesano y aceite de oliva. Sin muzzarella.
 
 ## Cambios respecto de la original
 
