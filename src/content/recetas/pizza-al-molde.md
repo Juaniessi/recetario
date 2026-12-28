@@ -20,22 +20,17 @@ datos:
   - Por pizza: «Lo que rinde» (por ejemplo, 3 pizzas)
   - Molde o fuente: la receta es para pizzeras de 32 cm; con otra medida, poné su diámetro en «Molde o fuente» y sale la masa para esa pizzera
   - Hidratación: 60 % (240 g de agua cada 400 g de harina)
-  - Harina: mitad 000 (o de fuerza) y mitad 0000
+  - Harina: toda de fuerza
   - Bollo: unos 340 g por pizza de 32 cm
   - Fermentación: amasar el día anterior, un día de heladera en bollos, 3 o 4 horas afuera antes de hornear
   - Horno: al máximo, prendido 1 hora antes; la pizza va sobre el piso del horno
 ingredientes:
   - grupo: Masa
     lista:
-      - id: harina-000
-        nombre: Harina 000 (o de fuerza)
+      - id: harina
+        nombre: Harina de fuerza (Campodónico Napoletana)
         en_la_masa: harina
-        cantidad: 200
-        unidad: g
-      - id: harina-0000
-        nombre: Harina 0000
-        en_la_masa: harina
-        cantidad: 200
+        cantidad: 400
         unidad: g
       - id: agua
         nombre: Agua
@@ -86,7 +81,7 @@ ingredientes:
 
 **El día anterior: la masa**
 
-1. Mezclá {harina-000} de harina 000 y {harina-0000} de harina 0000 con {sal} de sal y {levadura} de levadura. Sumá {agua} de agua y {aceite} de aceite de oliva.
+1. Mezclá {harina} de harina con {sal} de sal y {levadura} de levadura. Sumá {agua} de agua y {aceite} de aceite de oliva.
 2. Amasá hasta que se desarrolle el gluten. No hace falta que quede súper lisa: va a crecer en un molde y los descansos la terminan.
 3. Dividila en partes iguales, un bollo por pizza (unos 340 g cada uno para una pizzera de 32 cm), y armá bollos.
 4. Ponelos en una placa, tapados con film, y a la heladera hasta el día siguiente.
@@ -106,7 +101,7 @@ ingredientes:
 ## Notas
 
 - **Por kilo de harina** (lo que dice en el video): 1 kg de harina (mitad 000, mitad 0000), 600 g de agua, 30 g de aceite de oliva, 20 a 30 g de sal y un poco de levadura. Un kilo de harina da 5 bollos.
-- **La harina:** con 0000 sola se estira más fácil, pero crece menos y absorbe menos agua. Con más harina 000 o de fuerza la masa se encoge más al estirarla: paciencia y dejarla descansar.
+- **La harina:** va toda de fuerza. Crece más y absorbe más agua, pero la masa se encoge más al estirarla: paciencia y dejarla descansar. Si la notás seca, sumá agua de a poco. Con 0000 sola se estira más fácil, pero crece menos y absorbe menos agua.
 - **Lo importante es la fermentación larga** en heladera: poca levadura y tiempo. Si querés, los bollos aguantan un día más.
 - **La salsa** dura 2 o 3 días en la heladera y se puede congelar por meses.
 - **La muzzarella:** si se funde muy rápido, cortala en cubos más grandes; si tarda, más chicos.
@@ -118,6 +113,7 @@ ingredientes:
 
 ## Cambios respecto de la original
 
+- **Toda la harina es de fuerza** (400 g de Campodónico Napoletana). La original lleva 200 g de 000 o de fuerza y 200 g de 0000. El agua quedó igual. Sin probar todavía.
 - **Sal:** la descripción dice 15 g; en el video dice que puso 10 g, y su regla por kilo (20 a 30 g) da de 8 a 12 g para estos 400 g de harina. Va con lo escrito (15 g), que da una masa bastante salada: si la querés más suave, 10 g.
 - El tiempo de horno no está: el video dice «hasta que haga piso», sin minutos.
 

@@ -9,14 +9,14 @@ ingrediente_principal: [harina]
 fuente:
   autor: Marcos Di Cesare (YouTube)
   link: https://www.youtube.com/watch?v=Y_7vs-CQpzQ
-  aclaracion: Las cantidades son las de la descripción del video; el procedimiento sale de la transcripción. La biga en heladera, cuánto crece la masa antes de la heladera y el tiempo de precocción son adaptaciones y estimaciones propias, sin probar.
+  aclaracion: Las cantidades salen de la descripción del video, que es para 6 pizzas, llevadas a 2; el procedimiento sale de la transcripción. La biga en heladera, cuánto crece la masa antes de la heladera y el tiempo de precocción son adaptaciones y estimaciones propias, sin probar.
 rinde:
-  cantidad: 6
+  cantidad: 2
   unidad: pizzas de 600 g (placa de 30 × 40)
 datos:
-  - Por pizza: «Lo que rinde» (por ejemplo, 2 pizzas)
+  - Por pizza: «Lo que rinde» (por ejemplo, 4 pizzas)
   - Masa por placa: la superficie en cm² dividida 2 (30 × 40 = 1.200 cm², 600 g); con otra placa, calculá los gramos y usá «Masa total»
-  - Hidratación: 80 % (1.600 g de agua cada 2.000 g de harina, sumando biga y masa)
+  - Hidratación: 80 % (512 g de agua cada 640 g de harina, sumando biga y masa)
   - Biga: lleva el 50 % de la harina, con la mitad de su peso en agua (50 %)
   - Sal: 2,5 % de la harina; aceite de oliva, 2,5 %; levadura, 0,5 %
   - Temperatura de la masa: que no pase de 20 °C al amasar (toda el agua muy fría)
@@ -29,16 +29,16 @@ ingredientes:
       - id: harina-biga
         nombre: Harina de fuerza (Campodónico Napoletana)
         en_la_masa: harina
-        cantidad: 1000
+        cantidad: 320
         unidad: g
       - id: agua-biga
         nombre: Agua fría
         en_la_masa: agua
-        cantidad: 500
+        cantidad: 160
         unidad: g
       - id: levadura-biga
         nombre: Levadura seca instantánea
-        cantidad: 5
+        cantidad: 1.6
         unidad: g
   - grupo: Masa (día 2, sobre la biga)
     aclaracion: "La otra mitad de la harina y el resto del agua, en dos partes. Por eso la masa parece llevar mucha agua: la biga va seca y la masa la compensa."
@@ -46,30 +46,30 @@ ingredientes:
       - id: agua-masa
         nombre: Agua muy fría
         en_la_masa: agua
-        cantidad: 900
+        cantidad: 288
         unidad: g
       - id: harina-masa
-        nombre: Harina 000
+        nombre: Harina de fuerza (Campodónico Napoletana)
         en_la_masa: harina
-        cantidad: 1000
+        cantidad: 320
         unidad: g
       - id: levadura-masa
         nombre: Levadura seca instantánea
-        cantidad: 5
+        cantidad: 1.6
         unidad: g
       - id: sal
         nombre: Sal fina
-        cantidad: 50
+        cantidad: 16
         unidad: g
       - id: aceite
         nombre: Aceite de oliva
         en_la_masa: aceite
-        cantidad: 50
+        cantidad: 16
         unidad: g
       - id: agua-final
         nombre: Agua helada, para el final (bassinage)
         en_la_masa: agua
-        cantidad: 200
+        cantidad: 64
         unidad: g
         nota: puede ser con hielo si hace calor
   - grupo: Para estirar
@@ -99,7 +99,7 @@ ingredientes:
 
 **Día 3: las pizzas**
 
-11. Espolvoreá la mesada con mucha sémola, volcá la masa y cortala en bollos de 600 g, sin desgasificarla: cortes prolijos y un bollo suave por arriba, sin aplastar.
+11. Espolvoreá la mesada con mucha sémola, volcá la masa y cortala en bollos de unos 600 g, uno por pizza, sin desgasificarla: cortes prolijos y un bollo suave por arriba, sin aplastar.
 12. Dejá los bollos tapados a temperatura ambiente hasta que **dupliquen**. Tienen que entrar al horno a temperatura ambiente: fríos, a veces no crecen.
 13. Prendé el horno al máximo con una placa adentro, para que se caliente.
 14. Pasá un bollo a la mesada con sémola y dalo vuelta, para que la cara que estaba arriba al leudar quede abajo mientras estirás.
@@ -110,18 +110,18 @@ ingredientes:
 
 ## Notas
 
-- **Cómo la biga cambia las proporciones.** Todo se piensa sobre el total de harina, 2.000 g: el 80 % de agua son 1.600 g. La biga se lleva 1.000 g de harina con 500 g de agua, así que a la masa le tocan los otros 1.000 g de harina y 1.100 g de agua: 900 g al principio y 200 g al final.
+- **Cómo la biga cambia las proporciones.** Todo se piensa sobre el total de harina, 640 g: el 80 % de agua son 512 g. La biga se lleva 320 g de harina con 160 g de agua, así que a la masa le tocan los otros 320 g de harina y 352 g de agua: 288 g al principio y 64 g al final.
 
   | | Biga | Masa | Total | % de la harina |
   |---|---|---|---|---|
-  | Harina | 1.000 g | 1.000 g | 2.000 g | 100 % |
-  | Agua | 500 g | 900 g + 200 g | 1.600 g | 80 % |
-  | Levadura | 5 g | 5 g | 10 g | 0,5 % |
-  | Sal | — | 50 g | 50 g | 2,5 % |
-  | Aceite de oliva | — | 50 g | 50 g | 2,5 % |
+  | Harina | 320 g | 320 g | 640 g | 100 % |
+  | Agua | 160 g | 288 g + 64 g | 512 g | 80 % |
+  | Levadura | 1,6 g | 1,6 g | 3,2 g | 0,5 % |
+  | Sal | — | 16 g | 16 g | 2,5 % |
+  | Aceite de oliva | — | 16 g | 16 g | 2,5 % |
 
-  Los gramos son los de la receta sin escalar (6 pizzas, 3.610 g de masa). Si escalás, los porcentajes no cambian.
-- **Cantidades por pizza:** en «Lo que rinde» poné cuántas querés. Para 1 pizza da unos 167 g de harina de cada tipo; la levadura queda en menos de 1 g, así que conviene hacer por lo menos 2 o 3.
+  Los gramos son los de la receta sin escalar (2 pizzas, unos 1.190 g de masa). Si escalás, los porcentajes no cambian.
+- **Cantidades por pizza:** en «Lo que rinde» poné cuántas querés. La levadura es poca (1,6 g en la biga y 1,6 g en la masa): conviene una balanza que mida décimas. Para 1 pizza queda en menos de 1 g, así que es mejor hacer por lo menos 2.
 - **El bassinage** (reservar agua para el final) sirve en cualquier pan: las harinas no siempre absorben lo mismo, y agregando el agua al final se llega a hidrataciones altas sin que la masa se desarme.
 - **Pizza en teglia y en pala:** en el video hace una estirada directo en la placa (teglia) y otra deslizada sobre la placa caliente (pala). Para el horno de casa, la placa precalentada al máximo hace de piedra.
 - **Las dos pizzas del video**, sin cantidades:
@@ -130,8 +130,10 @@ ingredientes:
 
 ## Cambios respecto de la original
 
+- **Para 2 pizzas en vez de 6:** la original lleva 2.000 g de harina, 1.600 g de agua, 10 g de levadura, 50 g de sal y 50 g de aceite. Acá va con 640 g de harina y los mismos porcentajes.
+- **Toda la harina es de fuerza** (Campodónico Napoletana), en la biga y en la masa. Hasta el 28/12/2026 la receta llevaba 000 en la masa. Sin probar todavía.
 - **Biga en heladera:** 1 hora afuera y hasta el día siguiente en heladera; la original no dice dónde fermenta.
-- La **levadura de la biga** es la de la descripción (5 g en la biga y 5 g en la masa); en el video se oye «10 gramitos».
+- La **levadura de la biga** es la de la descripción (la mitad en la biga y la mitad en la masa); en el video se oye «10 gramitos».
 - Cuánto crece la masa antes de la heladera y el tiempo de precocción son estimaciones: el video no los da.
 
 ## Registro de pruebas
