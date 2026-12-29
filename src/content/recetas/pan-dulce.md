@@ -133,6 +133,7 @@ ingredientes:
 
 ## Notas
 
+- **Desde diciembre de 2026 el que va es el [pan dulce de panadería](../pan-dulce-con-esponja/).** Este queda como la versión más simple: menos ingredientes, sin yemas ni pasta de naranja.
 - **⚠️ La levadura es una estimación.** Levex Panes Especiales es levadura seca instantánea para masas dulces, en sobres de 12 g, y trae mejorantes de harina. El fabricante no publica la dosis en su página: **leerla atrás del sobre antes de empezar**. Esta receta lleva 500 g de harina en total. Si el sobre dice «para 1 kg», va medio; si dice «para 500 g», va entero.
 - **Guiarse por el tamaño, no por el reloj.** En el video los bollos tardaron unas 8 horas en los moldes. Esta levadura promete una fermentación más rápida, así que puede ser bastante menos.
 - **El molde tiene que ser del tamaño de la masa.** Si es ancho y la masa es poca, crece para los costados y queda chato, aunque haya leudado bien. Para un molde que no sea de medio kilo: llenalo de agua, pesala y dividí por 3; esos son los gramos de masa con relleno (cuenta mía, sin probar).
@@ -142,7 +143,7 @@ ingredientes:
 - **La temperatura del centro:** cerca de 90 °C es la del video. Cuenta que algunos usan 74 o 75 °C, pero para otro tipo de pan dulce, más cargado de frutos.
 - **Azúcar mascabo:** puede ir en la masa en lugar del azúcar, gramo por gramo y sin tocar la leche: trae unos 3 g de agua, que en 500 g de harina no se notan. La miga sale más oscura y con gusto a melaza. Sin probar todavía.
 - **Naranjas confitadas:** hervir las cáscaras desde agua fría con un poco de sal, colar y enfriar. Repetir de 7 a 15 veces, hasta que no amarguen. Después, cocinarlas en almíbar de partes iguales de agua y azúcar hasta que estén tiernas, y secarlas en una rejilla. Sale de [otro video del mismo autor](https://www.youtube.com/watch?v=ykbqFslth9A).
-- **Glasa crocante**, sin cantidades porque el video no las da: clara de huevo, almidón de maíz, harina de almendras, azúcar y cacao, mezclados hasta que caiga despacio. Se pone sobre el pan ya leudado, unos 50 g en uno de medio kilo, con azúcar impalpable por encima, y va al horno así.
+- **Glasa crocante:** las cantidades están en el [pan dulce de panadería](../pan-dulce-con-esponja/). Se pone sobre el pan ya leudado, unos 50 g en uno de medio kilo, con azúcar impalpable por encima, y va al horno así.
 
 ## Cambios respecto de la original
 
